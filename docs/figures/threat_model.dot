@@ -1,0 +1,13 @@
+digraph G { graph [rankdir=TB,bgcolor="white",fontname="Times-Roman",fontsize=12,pad="0.15",nodesep=.35,ranksep=.5]; node [shape=box,fontname="Times-Roman",fontsize=11,margin=".12,.09",color="black"]; edge [constraint=false,fontname="Times-Roman",fontsize=9,color="black"]; 
+subgraph cluster_untrusted{label="TB1 Untrusted browser";u[label="Customer / compromised staff browser
+T1 spoofing; T2 unauthorized IDs"];}
+subgraph cluster_server{label="TB2 Application authority";api[label="FastAPI permission checks
+T2 elevation; T3 tampering"];validator[label="Context and output validation
+T4 injection; T5 misleading output"];budget[label="Usage limiter / safe logging
+T6 denial of service; T7 repudiation"];api->validator;validator->budget;}
+subgraph cluster_data{label="TB3 Managed database";db[shape=cylinder,label="PostgreSQL / Auth
+T8 information disclosure / excessive role"];}
+x[label="TB4 External AI provider
+T4 untrusted output; T8 data disclosure"];
+u->api[label="Token + input"];api->db[label="TLS, scoped SQL"];budget->db[label="Durable task + reservation"];validator->x[label="Approved context only"];x->validator[label="Validate before display"];db->api[label="Private and public records"];
+{rank=same;u;}{rank=same;api;db;}{rank=same;validator;x;}{rank=same;budget;}u->api->validator->budget[style=invis,constraint=true];}

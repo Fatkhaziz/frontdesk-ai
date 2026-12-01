@@ -1,0 +1,15 @@
+digraph G { graph [rankdir=TB,bgcolor="white",fontname="Times-Roman",fontsize=12,pad="0.15",nodesep=.35,ranksep=.5]; node [shape=box,fontname="Times-Roman",fontsize=11,margin=".12,.09",color="black"]; edge [constraint=false,fontname="Times-Roman",fontsize=9,color="black"]; 
+subgraph cluster_browser {label="Browser: customer or staff device";ui[label="React / TypeScript
+Dashboard, inventory, comparison, chat"];}
+subgraph cluster_app {label="Application host: Mac for demo; hosted service planned";api[label="FastAPI
+Identity, business rules, validation"];pub[label="Published-context assembly
+Revision and constraint checks"];spend[label="Atomic usage reservation
+Task and outcome recording"];api->pub;pub->spend;}
+auth[label="Supabase Auth
+Password verification and sessions"];db[shape=cylinder,label="Supabase PostgreSQL
+Business data and request evidence"];xai[label="xAI Grok API
+Remote text inference"];
+ui->auth[label="HTTPS sign-in"];auth->ui[label="Session token"];ui->api[label="HTTP + bearer on private routes"];api->auth[label="Validate user token"];api->db[label="TLS SQL; scoped transactions"];spend->xai[label="HTTPS JSON; server-only key"];xai->pub[label="Untrusted structured completion"];
+worker[label="Planned worker
+Notifications, retention, synchronization",style=dashed];api->worker[style=dashed,label="Durable jobs (future)"];worker->db[style=dashed];
+{rank=same;ui;}{rank=same;api;auth;}{rank=same;pub;db;}{rank=same;spend;xai;}{rank=same;worker;}ui->api->pub->spend->worker[style=invis,constraint=true];}

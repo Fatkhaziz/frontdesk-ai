@@ -1,0 +1,15 @@
+digraph G { graph [rankdir=TB,bgcolor="white",fontname="Times-Roman",fontsize=12,pad="0.15",nodesep=.35,ranksep=.5]; node [shape=box,fontname="Times-Roman",fontsize=11,margin=".12,.09",color="black"]; edge [constraint=false,fontname="Times-Roman",fontsize=9,color="black"]; 
+sys[shape=ellipse,label="0. FrontDesk AI
+Reception and business workflows"];
+customer[label="Customer"];owner[label="Business administrator"];staff[label="Domain staff"];platform[label="Platform administrator
+(planned)"];auth[label="Managed authentication"];ai[label="xAI provider"];voice[label="Phone provider (planned)",style=dashed];delivery[label="Notification / calendar /
+subscription providers (planned)",style=dashed];
+customer->sys[label="Questions / needs\nSubmitted requests"];sys->customer[label="Answers / comparisons\nReferences"];
+owner->sys[label="Facts, rules, approval"];sys->owner[label="Saved revisions, evidence, status"];
+staff->sys[label="Private edits, work updates"];sys->staff[label="Permitted customer work"];
+platform->sys[style=dashed,label="Business / module\nadministration"];sys->platform[style=dashed,label="Platform audit / readiness"];
+sys->auth[label="Identity verification"];auth->sys[label="Verified identity or rejection"];
+sys->ai[label="Permitted context + question"];ai->sys[label="Completion + usage metadata"];
+voice->sys[style=dashed,label="Call events and audio"];sys->voice[style=dashed,label="Greeting, reply, transfer"];
+sys->delivery[style=dashed,label="Messages, sync jobs, checkout"];delivery->sys[style=dashed,label="Signed events /\ndelivery outcomes"];
+{rank=same;customer;owner;}{rank=same;staff;platform;}{rank=same;sys;}{rank=same;auth;ai;}{rank=same;voice;delivery;}customer->staff->sys->auth->voice[style=invis,constraint=true];owner->platform->sys->ai->delivery[style=invis,constraint=true];}

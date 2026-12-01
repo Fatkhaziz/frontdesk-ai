@@ -1,7 +1,7 @@
 # FrontDesk AI Detailed System Design
 
 
-CIS 457 Senior Design 1 | Team submission | Revised November 26, 2026
+CIS 457 Senior Design 1 | Team submission | Revised December 1, 2026
 
 Fatkhaziz Mukhamedov, Al Baraa Khaled, Mohammad Abdullah, Amar Al Balkhi
 
@@ -123,7 +123,7 @@ The existing /api/listings, publication, public question and inquiry routes rema
 | /api/channel-tests and /api/provider-events | Activation tests and signed provider callbacks | Admin starts tests, verified provider events complete evidence |
 | /api/diagnostics and /api/audit | Role-filtered task and action evidence | Business administrator or audited platform support |
 
-Platform dashboard navigation is Businesses, Modules and Platform status. Business navigation is Overview, Knowledge, Services and rules, Appointments, Inquiries, Team and System status, with domain modules enabled as needed. Customer pages show the selected business, public services or inventory, questions and a visible human-contact option. Knowledge/rule editors show Draft, Approved and Active revision state. Forms show required fields and field-specific errors.
+Platform dashboard navigation is Businesses, Modules and Platform status. Business navigation is Overview, Knowledge, Services and rules, Appointments, Inquiries, Team and Request log, with domain modules enabled as needed. Customer pages show the selected business, public services or inventory, questions and a visible human-contact option. Knowledge/rule editors show Draft, Approved and Active revision state. Forms show required fields and field-specific errors.
 
 ## 9 Evidence security and standards
 
@@ -166,7 +166,7 @@ This section supersedes earlier baseline statements that the task is logged only
 | frontend/src/main.tsx | Owner navigation, login, in-memory Supabase client/session refresh, listing search/filter and common API requests |
 | frontend/src/ListingEditor.tsx | Vehicle facts, optional AI description, exact saved-revision review/publish, unpublish and delete |
 | frontend/src/KnowledgeSetup.tsx | Private suggested questions, owner answers, staff routes and approval/publication |
-| frontend/src/PublicShop.tsx | Inventory, preferences, selected vehicles, comparison, multi-turn AI chat, source expansion and manual transcript export |
+| frontend/src/PublicShop.tsx | Inventory, preferences, selected vehicles, comparison, multi-turn AI chat, source expansion and conversation state in the open browser tab |
 | frontend/src/SystemStatus.tsx | Connectivity, practice allowance and actual request evidence |
 | backend/main.py | FastAPI app, request IDs, Supabase identity verification, owner dependency, listings and diagnostics |
 | backend/business.py | Versioned three-domain business profiles and business-independent inquiries |
@@ -209,3 +209,14 @@ The current app revokes application-table access from anon/authenticated API rol
 The updated launch script selects preparation mode, applies the additive migration, builds the frontend and starts the local server using existing private configuration. It authorizes no purchase, no automatic top-up and no reset of ai_budget.calls. The attempt guard becomes 200, while the tighter dollar reservation ledger governs useful practice. Preparation ceilings are $1.00, preserving at least $3.50 of the owner-declared $4.97. Before class the owner can explicitly launch --presentation to release the remaining approved allowance; it does not create new credit or reset prior reservations.
 
 Requests have bounded input/output, provider timeouts, no automatic paid retries and a visible waiting state. Repeatedly restarting does not erase the ledger. Verify current provider credit separately, because another application or account user can spend outside this ledger. If model pricing or the configured model changes, stop and review the estimate before allowing paid inference.
+
+
+## Current release implementation as of December 1 2026
+
+Current implementation baseline: main commit a38131df421c0bc0db21463a5ac22387a4efa03c. The owner sidebar contains Listings, Owner knowledge, Inquiries and Business settings. The small Request log link opens owner-only request evidence. The customer tabs are Inventory, Compare, AI chat and FAQs. The chat shows the submitted message and Thinking state immediately, then displays the actual accepted Grok reply and follow-up in the same thread.
+
+The shopping request uses compact source aliases S1, S2 and so on. Grok returns one to four paragraphs with source IDs for each paragraph. backend/shopping_delivery.py resolves aliases to revision-specific published records, inserts referenced values and checks each paragraph separately. It can deliver verified paragraphs from the same live completion while omitting unverifiable wording; this records accepted_with_limits. Invalid preference changes, foreign top-level sources, unsafe recommendations, stale publications or a completion with no valid paragraph still fail. No stored rehearsal or prewritten response replaces a live reply. These checks reduce specific errors and do not prove the truth of every sentence.
+
+The browser sends one POST to /api/shop/{business_id}/assist for each explicit Send to AI action. The reply includes the comparison snapshot, so a second comparison request cannot hide a paid reply. Recent accepted dialogue and preferences remain in React memory while the customer page stays open. Refreshing clears that thread. The current UI has no conversation download control or database chat-history feature. Supabase retains safe request/source metadata and separately consented inquiries.
+
+Verified automated evidence: https://github.com/Fatkhaziz/frontdesk-ai/actions/runs/45940859405 ran 97 backend tests on Python 3.9/3.12, 13 frontend tests, a production build, an isolated PostgreSQL upgrade and three rendered Chromium workflows. Auth and Grok were simulated in those application checks. Earlier configured-Mac evidence establishes real provider completions and owner question suggestions; later shopping attempts were rejected by application validation. The latest paragraph-delivery implementation still requires an accepted real customer first turn and follow-up on the configured Mac. No new live success is asserted by this document update.

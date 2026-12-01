@@ -1,0 +1,11 @@
+digraph G { graph [rankdir=TB,bgcolor="white",fontname="Times-Roman",fontsize=12,pad="0.15",nodesep=.35,ranksep=.5]; node [shape=box,fontname="Times-Roman",fontsize=11,margin=".12,.09",color="black"]; edge [fontname="Times-Roman",fontsize=9,color="black"]; 
+owner[label="Owner dashboard"];inventory[label="Listings
+Search / edit / remove"];details[label="1 Vehicle details"];draft[label="2 AI description (optional)"];review[label="3 Review and publish"];knowledge[label="Owner knowledge
+AI questions -> owner answers -> publish"];shop[label="Customer inventory
+Select 2-3 vehicles"];compare[label="Comparison table
+Approved facts; no paid call"];chat[label="AI chat
+Natural preferences; cited AI answer"];help[label="Consented staff inquiry"];inbox[label="Owner / staff inbox
+Open -> Pending -> Resolved"];status[label="Request log
+Actual request IDs and outcomes"];
+owner->inventory;inventory->details;details->draft;draft->review;review->shop[label="Visible customer link"];owner->knowledge;knowledge->shop[label="Published answers only"];shop->compare;shop->chat;compare->chat;chat->help;help->inbox;owner->status;
+}
