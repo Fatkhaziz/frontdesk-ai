@@ -1,7 +1,7 @@
 # FrontDesk AI Requirements Use Cases and Constraints
 
 
-CIS 457 Senior Design 1 | Team submission | Revised November 26, 2026
+CIS 457 Senior Design 1 | Team submission | Revised December 1, 2026
 
 Fatkhaziz Mukhamedov, Al Baraa Khaled, Mohammad Abdullah, Amar Al Balkhi
 
@@ -461,3 +461,14 @@ Success: an accepted, source-linked explanation helps the customer narrow option
 The actual shopping provider timeout is 35 seconds; legacy calls use 30 seconds. NFR-04 is revised to a 35-second provider timeout for shopping, plus a visible waiting state within one second and no automatic paid retry. The p95 latency targets require a recorded deployment benchmark and are not results of unit tests. NFR-02 MFA, department roles and explicit idle throttling remain final-system acceptance targets, not current controls. NFR-07 deletion schedules remain planned; metadata minimization is implemented but is not a purge job.
 
 For the fall AI slice add NFR-11: zero provider requests occur on navigation, comparison, status refresh or a rejected budget reservation; prove this with mocked transport counts. Add NFR-12: preparation reservations must not exceed $1.00 from the owner-declared $4.97 remaining allowance and must preserve at least $3.50 while preparation mode is active. Failed attempts remain reserved, the historical counter is never reset, and an unpriced model is blocked until the estimate is reviewed. These figures are application ceilings, not a reading of the current xAI balance.
+
+
+## Current release implementation as of December 1 2026
+
+Current implementation baseline: main commit a38131df421c0bc0db21463a5ac22387a4efa03c. The owner sidebar contains Listings, Owner knowledge, Inquiries and Business settings. The small Request log link opens owner-only request evidence. The customer tabs are Inventory, Compare, AI chat and FAQs. The chat shows the submitted message and Thinking state immediately, then displays the actual accepted Grok reply and follow-up in the same thread.
+
+The shopping request uses compact source aliases S1, S2 and so on. Grok returns one to four paragraphs with source IDs for each paragraph. backend/shopping_delivery.py resolves aliases to revision-specific published records, inserts referenced values and checks each paragraph separately. It can deliver verified paragraphs from the same live completion while omitting unverifiable wording; this records accepted_with_limits. Invalid preference changes, foreign top-level sources, unsafe recommendations, stale publications or a completion with no valid paragraph still fail. No stored rehearsal or prewritten response replaces a live reply. These checks reduce specific errors and do not prove the truth of every sentence.
+
+The browser sends one POST to /api/shop/{business_id}/assist for each explicit Send to AI action. The reply includes the comparison snapshot, so a second comparison request cannot hide a paid reply. Recent accepted dialogue and preferences remain in React memory while the customer page stays open. Refreshing clears that thread. The current UI has no conversation download control or database chat-history feature. Supabase retains safe request/source metadata and separately consented inquiries.
+
+Verified automated evidence: https://github.com/Fatkhaziz/frontdesk-ai/actions/runs/45940859405 ran 97 backend tests on Python 3.9/3.12, 13 frontend tests, a production build, an isolated PostgreSQL upgrade and three rendered Chromium workflows. Auth and Grok were simulated in those application checks. Earlier configured-Mac evidence establishes real provider completions and owner question suggestions; later shopping attempts were rejected by application validation. The latest paragraph-delivery implementation still requires an accepted real customer first turn and follow-up on the configured Mac. No new live success is asserted by this document update.

@@ -2,6 +2,10 @@
 
 A small-business receptionist project. Fall Release 1 demonstrates a dealership: owner-assisted knowledge preparation, reviewed publication, published vehicle comparison, personalized AI shopping and explicit staff handoff. The final scope includes dealership, salon and photography workflows.
 
+## Project documents
+
+[Open the current team document index](docs/README.md) for the report, specifications, slides, technical guide, earlier team records and Blackboard deliverable checklist.
+
 ## Current release
 
 The customer site has Inventory, Compare, AI chat and FAQs. Each chat turn sends the buyer's current question and preferences to Grok. The backend checks the returned paragraphs against published evidence before displaying them. Owners manage knowledge and inquiries from the dashboard. Request evidence is available in the owner's **Request log**. The [live walkthrough](docs/showcase-release.md) maps each action to its code and tables.
@@ -15,7 +19,7 @@ The customer site has Inventory, Compare, AI chat and FAQs. Each chat turn sends
 - [Practice guide in Word](docs/FrontDesk_AI_Practice_Showcase_and_Technical_Guide.docx)
 - [Team project report](docs/FrontDesk_AI_Team_Project_Report.docx)
 - [Current requirements in Word](docs/FrontDesk_AI_Requirements_Use_Cases_and_Constraints.docx)
-- [Current detailed design in Word](docs/FrontDesk_AI_Detailed_System_Design_v6.docx)
+- [Current detailed design in Word](docs/FrontDesk_AI_Detailed_System_Design_v7.docx)
 
 ## Start in the existing configured Mac checkout
 
@@ -47,7 +51,7 @@ npm test --prefix frontend
 npm run build --prefix frontend
 ```
 
-The release has 86 backend and 12 frontend tests. The [verification workflow](https://github.com/Fatkhaziz/frontdesk-ai/actions) checks Python 3.9/3.12, a disposable PostgreSQL upgrade preserving legacy records, and rendered desktop/mobile workflows with simulated Auth/Grok. CI does not establish real sign-in, live inference quality or production readiness.
+The release has 97 backend and 13 frontend tests. The [verification workflow](https://github.com/Fatkhaziz/frontdesk-ai/actions) checks Python 3.9/3.12, a disposable PostgreSQL upgrade preserving legacy records, and rendered desktop/mobile workflows with simulated Auth/Grok. CI does not establish real sign-in, live inference quality or production readiness.
 
 The actual model call is `provider_call` in `backend/showcase_ai.py`. Newer evidence is `ai_tasks` joined to `assistant_runs`; older business-profile Q&A uses `ai_interaction_evidence`. Inquiries are separate customer work. Password hashes are managed by Supabase Auth in `auth.users.encrypted_password`; `memberships` contains business authorization, not passwords.
 

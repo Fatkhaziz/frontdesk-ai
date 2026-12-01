@@ -1,0 +1,12 @@
+digraph G { graph [rankdir=TB,bgcolor="white",fontname="Times-Roman",fontsize=12,pad="0.15",nodesep=.35,ranksep=.5]; node [shape=box,fontname="Times-Roman",fontsize=11,margin=".12,.09",color="black"]; edge [constraint=false,fontname="Times-Roman",fontsize=9,color="black"]; 
+u[label="Customer / staff browser"];auth[label="Supabase Auth"];p1[shape=ellipse,label="1. Verify identity
+and permissions"];p2[shape=ellipse,label="2. Save / approve
+content revision"];p3[shape=ellipse,label="3. Compare / answer
+from published context"];p4[shape=ellipse,label="4. Save consented inquiry
+and update work status"];p5[shape=ellipse,label="5. Reserve usage
+and record evidence"];d1[shape=cylinder,label="D1 Business / membership /
+private + published content"];d2[shape=cylinder,label="D2 Inquiries and
+submitted preferences"];d3[shape=cylinder,label="D3 AI tasks, source snapshots,
+budget and audit events"];x[label="xAI API"];
+u->p1[label="Bearer token (staff)"];p1->auth[label="Token verification"];p1->d1[label="Active membership lookup"];p1->p2[label="Owner/staff authority"];p1->p4[label="Scoped work access"];p2->d1[label="Private save /\nreviewed publication"];u->p3[label="Public question + selected IDs"];d1->p3[label="Published only"];p3->p5[label="Bounded context + task intent"];p5->d3[label="Atomic reservation; started task"];p5->x[label="Paid completion request"];x->p3[label="Untrusted completion"];p3->d3[label="Accepted / rejected outcome + safe metadata"];p3->u[label="Cited answer / safe failure"];u->p4[label="Explicit submission + consent"];p4->d2[label="Idempotent inquiry / status"];d2->p4[label="Stored inquiry"];p4->u[label="Permitted staff view"];d3->p5[label="Stored evidence"];p5->u[label="Owner evidence"];p1->p5[label="Owner authority"];
+{rank=same;u;auth;}{rank=same;p1;p2;}{rank=same;d1;}{rank=same;p3;p5;}{rank=same;x;d3;}{rank=same;p4;d2;}u->p1->d1->p3->x->p4[style=invis,constraint=true];auth->p2->d1->p5->d3->d2[style=invis,constraint=true];}

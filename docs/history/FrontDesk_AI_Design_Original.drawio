@@ -1,0 +1,862 @@
+<mxfile host="app.diagrams.net" agent="FrontDesk AI generator" pages="4">
+  <diagram id="arch" name="1 - Architecture">
+    <mxGraphModel dx="1411" dy="786" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="940" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="arch-1" parent="1" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" value="FrontDesk AI - system architecture: one checked API in front; only the backend reaches data and AI" vertex="1">
+          <mxGeometry height="30" width="760" x="24" y="8" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-actor-owner" parent="1" style="shape=umlActor;verticalLabelPosition=middle;labelPosition=right;align=left;verticalAlign=middle;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#616161;fontSize=12;fontStyle=1;spacingLeft=4;" value="Owner" vertex="1">
+          <mxGeometry height="48" width="30" x="104" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-actor-staff" parent="1" style="shape=umlActor;verticalLabelPosition=middle;labelPosition=right;align=left;verticalAlign=middle;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#616161;fontSize=12;fontStyle=1;spacingLeft=4;" value="Staff" vertex="1">
+          <mxGeometry height="48" width="30" x="294" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-actor-customer" parent="1" style="shape=umlActor;verticalLabelPosition=middle;labelPosition=right;align=left;verticalAlign=middle;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#616161;fontSize=12;fontStyle=1;spacingLeft=4;" value="Customer (client)" vertex="1">
+          <mxGeometry height="48" width="30" x="452" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-actor-caller" parent="1" style="shape=umlActor;verticalLabelPosition=middle;labelPosition=right;align=left;verticalAlign=middle;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#616161;fontSize=12;fontStyle=1;spacingLeft=4;" value="Caller" vertex="1">
+          <mxGeometry height="48" width="30" x="626" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-pres" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#BDBDBD;verticalAlign=bottom;spacingBottom=6;align=left;spacingLeft=14;spacingTop=6;fontStyle=1;fontSize=13;fontColor=#555555;container=1;collapsible=0;recursiveResize=0;" value="Presentation tier: user access" vertex="1">
+          <mxGeometry height="128" width="712" x="24" y="136" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-pres-signup" parent="arch-pres" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Owner sign-up&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Account, email check,&lt;br&gt;business setup, invites&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="158" x="16" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-pres-console" parent="arch-pres" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Owner console&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;React web app: listings,&lt;br&gt;bookings, staff inbox&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="158" x="190" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-pres-public" parent="arch-pres" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Public page + chat&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Server-rendered page,&lt;br&gt;chat widget, booking&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="158" x="364" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-pres-phone" parent="arch-pres" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Phone line&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Twilio streams call&lt;br&gt;audio to the backend&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="158" x="538" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-11" edge="1" parent="1" source="arch-actor-owner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;strokeColor=#757575;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="arch-pres-signup" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-12" edge="1" parent="1" source="arch-actor-owner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;strokeColor=#757575;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.3;entryY=0;entryDx=0;entryDy=0;" target="arch-pres-console" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="119" y="124" />
+              <mxPoint x="261.4" y="124" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arch-13" edge="1" parent="1" source="arch-actor-staff" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;strokeColor=#757575;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.6;entryY=0;entryDx=0;entryDy=0;" target="arch-pres-console" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-14" edge="1" parent="1" source="arch-actor-customer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;strokeColor=#757575;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="arch-pres-public" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-15" edge="1" parent="1" source="arch-actor-caller" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;strokeColor=#757575;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="arch-pres-phone" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-app" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#BDBDBD;verticalAlign=top;align=left;spacingLeft=14;spacingTop=6;fontStyle=1;fontSize=13;fontColor=#555555;container=1;collapsible=0;recursiveResize=0;" value="Application tier: business logic" vertex="1">
+          <mxGeometry height="288" width="712" x="24" y="296" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-api" parent="arch-app" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#1F6FD0;strokeWidth=2;fontSize=13;" value="&lt;b&gt;API layer (FastAPI): every request is checked here&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Verifies the sign-in token, checks the role, scopes data to one business, limits request rate&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56" width="680" x="16" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-18" parent="arch-app" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Accounts and access&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Sign-up, roles,&lt;br&gt;staff invites&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72" width="158" x="16" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-19" parent="arch-app" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Offerings&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Drafts, approval,&lt;br&gt;published versions&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72" width="158" x="190" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-20" parent="arch-app" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Reception (AI)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Grok + tool layer,&lt;br&gt;answer receipts&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72" width="158" x="364" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-21" parent="arch-app" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Scheduling&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Slots, bookings,&lt;br&gt;QR passes, check-in&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72" width="158" x="538" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-22" parent="arch-app" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Handoff&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Staff tasks, status&lt;br&gt;page, notifications&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72" width="158" x="16" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-23" parent="arch-app" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Channels&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Owned page, sharing&lt;br&gt;pack, social adapter&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72" width="158" x="190" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-24" parent="arch-app" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Insights&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Demand report,&lt;br&gt;cost per scenario&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72" width="158" x="364" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-25" parent="arch-app" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;dashed=1;dashPattern=6 4;" value="&lt;b&gt;Background worker&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Separate process:&lt;br&gt;retries, reminders&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72" width="158" x="538" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-data" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#BDBDBD;verticalAlign=top;align=left;spacingLeft=14;spacingTop=6;fontStyle=1;fontSize=13;fontColor=#555555;container=1;collapsible=0;recursiveResize=0;" value="Data tier: storage" vertex="1">
+          <mxGeometry height="256" width="344" x="24" y="616" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-27" parent="arch-data" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;PostgreSQL on Supabase&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Records, versions, receipts, audit log&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56" width="312" x="16" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-28" parent="arch-data" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Object storage&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Vehicle and event photos, signed URLs&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56" width="312" x="16" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-29" parent="arch-data" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Redis&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Job queue, rate limits&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56" width="312" x="16" y="184" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-ext" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#BDBDBD;verticalAlign=top;align=left;spacingLeft=14;spacingTop=6;fontStyle=1;fontSize=13;fontColor=#555555;container=1;collapsible=0;recursiveResize=0;" value="External services" vertex="1">
+          <mxGeometry height="256" width="352" x="384" y="616" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-ext-grok" parent="arch-ext" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;xAI Grok API&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Chat, voice, tools&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56" width="152" x="16" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-ext-auth" parent="arch-ext" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Supabase Auth&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Sign-in, MFA, tokens&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56" width="152" x="184" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-ext-cal" parent="arch-ext" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Google Calendar&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Viewing appointments&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56" width="152" x="16" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-ext-twilio" parent="arch-ext" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Twilio + SendGrid&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Calls, SMS, email&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56" width="152" x="184" y="112" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-ext-meta" parent="arch-ext" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Meta Graph API&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Optional: Instagram&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56" width="152" x="16" y="184" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-ext-stripe" parent="arch-ext" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" value="&lt;b&gt;Stripe test mode&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Optional: tickets&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56" width="152" x="184" y="184" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-37" edge="1" parent="1" source="arch-pres" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="arch-api" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-38" edge="1" parent="1" source="arch-app" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=0.2416;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="arch-data" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-39" edge="1" parent="1" source="arch-app" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=0.7528;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="arch-ext" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-40" edge="1" parent="1" source="arch-pres" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="arch-ext-auth" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="770" y="200" />
+              <mxPoint x="770" y="684" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="arch-41" parent="1" style="text;html=1;fontSize=11;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#666666;fontColor=#555555;" value="HTTPS: REST and WebSocket" vertex="1">
+          <mxGeometry height="20" width="190" x="390" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-42" parent="1" style="text;html=1;fontSize=11;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#666666;fontColor=#555555;" value="SQL over TLS" vertex="1">
+          <mxGeometry height="20" width="110" x="206" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-43" parent="1" style="text;html=1;fontSize=11;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#666666;fontColor=#555555;" value="HTTPS, server-held keys" vertex="1">
+          <mxGeometry height="20" width="170" x="570" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-44" parent="1" style="text;html=1;fontSize=11;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#666666;fontColor=#555555;align=center;rotation=90;" value="Owner and staff sign-in (dashed)" vertex="1">
+          <mxGeometry height="20" width="210" x="682" y="432" as="geometry" />
+        </mxCell>
+        <mxCell id="arch-45" parent="1" style="text;html=1;fontSize=11;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#666666;" value="Owners and staff sign in (multi-factor for owners). Customers and callers never create an account: they stay anonymous until they share contact details to book or ask for follow-up." vertex="1">
+          <mxGeometry height="34" width="760" x="24" y="884" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="flow" name="2 - Customer question flow">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="flow-1" value="Customer question flow: a reply goes out only after its facts match the published version" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="24" y="8" width="760" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-msg" value="&lt;b&gt;Customer message&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;web chat or phone&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="24" y="72" width="160" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-api" value="&lt;b&gt;API checks&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;session, rate limit&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="208" y="72" width="160" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-plan" value="&lt;b&gt;Grok picks tools&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;e.g. get_offering&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="392" y="72" width="160" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-tools" value="&lt;b&gt;Backend runs tools&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;reads published facts&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="576" y="72" width="160" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-write" value="&lt;b&gt;Grok writes reply&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;from tool results&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="576" y="202" width="160" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-receipt" value="&lt;b&gt;Save receipt&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;version + facts used&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="208" y="202" width="160" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-send" value="&lt;b&gt;Send reply&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;customer sees answer&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="24" y="202" width="160" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-handoff" value="&lt;b&gt;Handoff to staff&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;Customer gets a status link&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="368" y="322" width="208" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-check" value="&lt;b&gt;Facts match?&lt;/b&gt;" style="rhombus;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#1F6FD0;strokeWidth=2;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="408" y="190" width="128" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="flow-msg" target="flow-api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="flow-api" target="flow-plan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="flow-plan" target="flow-tools">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="flow-tools" target="flow-write">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="flow-write" target="flow-check">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-16" value="yes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="flow-check" target="flow-receipt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="flow-receipt" target="flow-send">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-18" value="no, or unsupported question" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="flow-check" target="flow-handoff">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="erd" name="3 - ERD">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1320" pageHeight="1500" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="erd-app_user" value="app_user" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="300" y="140" width="200" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-2" value="PK id (Supabase Auth user)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-app_user">
+          <mxGeometry x="0" y="26" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-3" value="email" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-app_user">
+          <mxGeometry x="0" y="46" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-4" value="display_name" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-app_user">
+          <mxGeometry x="0" y="66" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-membership" value="membership" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="560" y="130" width="200" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-6" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-membership">
+          <mxGeometry x="0" y="26" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-7" value="FK business_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-membership">
+          <mxGeometry x="0" y="46" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-8" value="FK user_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-membership">
+          <mxGeometry x="0" y="66" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-9" value="role: owner | staff" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-membership">
+          <mxGeometry x="0" y="86" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-business" value="business" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="820" y="120" width="200" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-11" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-business">
+          <mxGeometry x="0" y="26" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-12" value="name" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-business">
+          <mxGeometry x="0" y="46" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-13" value="slug (unique)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-business">
+          <mxGeometry x="0" y="66" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-14" value="template_key" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-business">
+          <mxGeometry x="0" y="86" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-15" value="timezone" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-business">
+          <mxGeometry x="0" y="106" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-audit_log" value="audit_log" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="200" height="186" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-17" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-audit_log">
+          <mxGeometry x="0" y="26" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-18" value="FK business_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-audit_log">
+          <mxGeometry x="0" y="46" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-19" value="FK actor_user_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-audit_log">
+          <mxGeometry x="0" y="66" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-20" value="action" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-audit_log">
+          <mxGeometry x="0" y="86" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-21" value="entity, entity_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-audit_log">
+          <mxGeometry x="0" y="106" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-22" value="before (JSONB)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-audit_log">
+          <mxGeometry x="0" y="126" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-23" value="after (JSONB)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-audit_log">
+          <mxGeometry x="0" y="146" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-24" value="created_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-audit_log">
+          <mxGeometry x="0" y="166" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-invitation" value="invitation" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="90" width="200" height="186" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-26" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-invitation">
+          <mxGeometry x="0" y="26" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-27" value="FK business_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-invitation">
+          <mxGeometry x="0" y="46" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-28" value="email" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-invitation">
+          <mxGeometry x="0" y="66" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-29" value="role: staff" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-invitation">
+          <mxGeometry x="0" y="86" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-30" value="token_hash (unique)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-invitation">
+          <mxGeometry x="0" y="106" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-31" value="expires_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-invitation">
+          <mxGeometry x="0" y="126" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-32" value="accepted_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-invitation">
+          <mxGeometry x="0" y="146" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-33" value="FK invited_by" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-invitation">
+          <mxGeometry x="0" y="166" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-customer" value="customer" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="40" y="346" width="240" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-35" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-customer">
+          <mxGeometry x="0" y="26" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-36" value="FK business_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-customer">
+          <mxGeometry x="0" y="46" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-37" value="name" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-customer">
+          <mxGeometry x="0" y="66" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-38" value="phone" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-customer">
+          <mxGeometry x="0" y="86" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-39" value="email" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-customer">
+          <mxGeometry x="0" y="106" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-40" value="sms_consent_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-customer">
+          <mxGeometry x="0" y="126" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-41" value="email_consent_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-customer">
+          <mxGeometry x="0" y="146" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-time_slot" value="time_slot" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="40" y="542" width="240" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-43" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-time_slot">
+          <mxGeometry x="0" y="26" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-44" value="FK business_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-time_slot">
+          <mxGeometry x="0" y="46" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-45" value="FK offering_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-time_slot">
+          <mxGeometry x="0" y="66" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-46" value="starts_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-time_slot">
+          <mxGeometry x="0" y="86" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-47" value="ends_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-time_slot">
+          <mxGeometry x="0" y="106" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-48" value="capacity" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-time_slot">
+          <mxGeometry x="0" y="126" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-booking" value="booking" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="40" y="738" width="240" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-50" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-booking">
+          <mxGeometry x="0" y="26" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-51" value="FK business_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-booking">
+          <mxGeometry x="0" y="46" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-52" value="FK slot_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-booking">
+          <mxGeometry x="0" y="66" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-53" value="FK customer_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-booking">
+          <mxGeometry x="0" y="86" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-54" value="status" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-booking">
+          <mxGeometry x="0" y="106" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-55" value="calendar_event_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-booking">
+          <mxGeometry x="0" y="126" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-56" value="idempotency_key (unique)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-booking">
+          <mxGeometry x="0" y="146" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-registration" value="registration" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="40" y="944" width="240" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-58" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-registration">
+          <mxGeometry x="0" y="26" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-59" value="FK business_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-registration">
+          <mxGeometry x="0" y="46" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-60" value="FK offering_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-registration">
+          <mxGeometry x="0" y="66" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-61" value="FK customer_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-registration">
+          <mxGeometry x="0" y="86" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-62" value="status" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-registration">
+          <mxGeometry x="0" y="106" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-63" value="idempotency_key (unique)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-registration">
+          <mxGeometry x="0" y="126" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-admission_pass" value="admission_pass" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1130" width="240" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-65" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-admission_pass">
+          <mxGeometry x="0" y="26" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-66" value="FK registration_id (unique)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-admission_pass">
+          <mxGeometry x="0" y="46" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-67" value="token_hash (unique)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-admission_pass">
+          <mxGeometry x="0" y="66" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-68" value="checked_in_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-admission_pass">
+          <mxGeometry x="0" y="86" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-69" value="FK checked_in_by" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-admission_pass">
+          <mxGeometry x="0" y="106" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-attachment" value="attachment" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1296" width="240" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-71" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-attachment">
+          <mxGeometry x="0" y="26" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-72" value="FK offering_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-attachment">
+          <mxGeometry x="0" y="46" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-73" value="storage_key" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-attachment">
+          <mxGeometry x="0" y="66" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-74" value="content_type" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-attachment">
+          <mxGeometry x="0" y="86" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-75" value="sort_order" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-attachment">
+          <mxGeometry x="0" y="106" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-76" value="approved" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-attachment">
+          <mxGeometry x="0" y="126" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-template" value="template" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="360" y="346" width="240" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-78" value="PK key: vehicle | event" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-template">
+          <mxGeometry x="0" y="26" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-79" value="field_schema (JSONB)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-template">
+          <mxGeometry x="0" y="46" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-80" value="rules (JSONB)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-template">
+          <mxGeometry x="0" y="66" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-offering" value="offering" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="360" y="552" width="240" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-82" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-offering">
+          <mxGeometry x="0" y="26" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-83" value="FK business_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-offering">
+          <mxGeometry x="0" y="46" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-84" value="FK template_key" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-offering">
+          <mxGeometry x="0" y="66" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-85" value="status" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-offering">
+          <mxGeometry x="0" y="86" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-86" value="FK current_version_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-offering">
+          <mxGeometry x="0" y="106" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-offering_version" value="offering_version" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="360" y="738" width="240" height="206" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-88" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-offering_version">
+          <mxGeometry x="0" y="26" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-89" value="FK offering_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-offering_version">
+          <mxGeometry x="0" y="46" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-90" value="version_no" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-offering_version">
+          <mxGeometry x="0" y="66" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-91" value="facts (JSONB)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-offering_version">
+          <mxGeometry x="0" y="86" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-92" value="description" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-offering_version">
+          <mxGeometry x="0" y="106" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-93" value="caption" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-offering_version">
+          <mxGeometry x="0" y="126" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-94" value="state" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-offering_version">
+          <mxGeometry x="0" y="146" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-95" value="FK approved_by" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-offering_version">
+          <mxGeometry x="0" y="166" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-96" value="approved_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-offering_version">
+          <mxGeometry x="0" y="186" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-channel_publication" value="channel_publication" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="360" y="984" width="240" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-98" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-channel_publication">
+          <mxGeometry x="0" y="26" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-99" value="FK offering_version_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-channel_publication">
+          <mxGeometry x="0" y="46" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-100" value="channel" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-channel_publication">
+          <mxGeometry x="0" y="66" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-101" value="status" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-channel_publication">
+          <mxGeometry x="0" y="86" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-102" value="external_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-channel_publication">
+          <mxGeometry x="0" y="106" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-103" value="attempts" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-channel_publication">
+          <mxGeometry x="0" y="126" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-104" value="last_error" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-channel_publication">
+          <mxGeometry x="0" y="146" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-conversation" value="conversation" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="680" y="346" width="240" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-106" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-conversation">
+          <mxGeometry x="0" y="26" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-107" value="FK business_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-conversation">
+          <mxGeometry x="0" y="46" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-108" value="FK customer_id (nullable)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-conversation">
+          <mxGeometry x="0" y="66" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-109" value="channel: web | phone" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-conversation">
+          <mxGeometry x="0" y="86" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-110" value="started_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-conversation">
+          <mxGeometry x="0" y="106" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-111" value="status" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-conversation">
+          <mxGeometry x="0" y="126" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-message" value="message" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="680" y="532" width="240" height="186" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-113" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-message">
+          <mxGeometry x="0" y="26" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-114" value="FK conversation_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-message">
+          <mxGeometry x="0" y="46" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-115" value="sender" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-message">
+          <mxGeometry x="0" y="66" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-116" value="body" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-message">
+          <mxGeometry x="0" y="86" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-117" value="tokens_in" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-message">
+          <mxGeometry x="0" y="106" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-118" value="tokens_out" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-message">
+          <mxGeometry x="0" y="126" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-119" value="cost_usd" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-message">
+          <mxGeometry x="0" y="146" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-120" value="created_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-message">
+          <mxGeometry x="0" y="166" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-answer_receipt" value="answer_receipt" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#DAE8FC;strokeColor=#1F6FD0;strokeWidth=2;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="680" y="768" width="240" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-122" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-answer_receipt">
+          <mxGeometry x="0" y="26" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-123" value="FK message_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-answer_receipt">
+          <mxGeometry x="0" y="46" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-124" value="FK offering_version_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-answer_receipt">
+          <mxGeometry x="0" y="66" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-125" value="facts_used (JSONB)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-answer_receipt">
+          <mxGeometry x="0" y="86" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-126" value="tool_calls (JSONB)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-answer_receipt">
+          <mxGeometry x="0" y="106" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-127" value="check_passed" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-answer_receipt">
+          <mxGeometry x="0" y="126" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-handoff_task" value="handoff_task" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="680" y="944" width="240" height="206" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-129" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-handoff_task">
+          <mxGeometry x="0" y="26" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-130" value="FK business_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-handoff_task">
+          <mxGeometry x="0" y="46" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-131" value="FK conversation_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-handoff_task">
+          <mxGeometry x="0" y="66" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-132" value="reason" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-handoff_task">
+          <mxGeometry x="0" y="86" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-133" value="summary" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-handoff_task">
+          <mxGeometry x="0" y="106" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-134" value="priority" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-handoff_task">
+          <mxGeometry x="0" y="126" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-135" value="status" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-handoff_task">
+          <mxGeometry x="0" y="146" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-136" value="FK assigned_to" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-handoff_task">
+          <mxGeometry x="0" y="166" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-137" value="status_token_hash" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-handoff_task">
+          <mxGeometry x="0" y="186" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-demand_request" value="demand_request" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;rounded=1;arcSize=6;fontSize=13;fillColor=#F5F5F5;strokeColor=#9E9E9E;swimlaneFillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="680" y="1190" width="240" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-139" value="PK id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;fontStyle=4;" vertex="1" parent="erd-demand_request">
+          <mxGeometry x="0" y="26" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-140" value="FK business_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-demand_request">
+          <mxGeometry x="0" y="46" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-141" value="FK conversation_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-demand_request">
+          <mxGeometry x="0" y="66" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-142" value="wanted (JSONB)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-demand_request">
+          <mxGeometry x="0" y="86" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-143" value="notify_consent" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-demand_request">
+          <mxGeometry x="0" y="106" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-144" value="FK matched_offering_id (nullable)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-demand_request">
+          <mxGeometry x="0" y="126" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-145" value="status" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;fontSize=11;" vertex="1" parent="erd-demand_request">
+          <mxGeometry x="0" y="146" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-146" value="FrontDesk AI - entity-relationship diagram (20 tables): every AI answer is tied to the published version it quoted" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1000" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-147" value="Every table below the top row also has business_id referencing business (lines omitted for clarity); row-level security filters on it. demand_request.matched_offering_id optionally references offering." style="text;html=1;fontSize=11;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="1040" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-148" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-app_user" target="erd-membership">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-149" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-business" target="erd-membership">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-150" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-app_user" target="erd-audit_log">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-151" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-business" target="erd-invitation">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-152" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-template" target="erd-offering">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-153" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-offering" target="erd-offering_version">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-154" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-offering_version" target="erd-channel_publication">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-155" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-offering" target="erd-time_slot">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-156" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-offering" target="erd-registration">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="300" y="646.5" />
+              <mxPoint x="300" y="1017" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd-157" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=0;exitY=0.9;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-offering" target="erd-attachment">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="330" y="665.4" />
+              <mxPoint x="330" y="1369" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd-158" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-time_slot" target="erd-booking">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-159" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmandOne;endFill=0;strokeColor=#757575;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-registration" target="erd-admission_pass">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-160" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-customer" target="erd-booking">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="16" y="429" />
+              <mxPoint x="16" y="821" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd-161" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-customer" target="erd-registration">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="16" y="429" />
+              <mxPoint x="16" y="1017" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd-162" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-customer" target="erd-conversation">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="160" y="330" />
+              <mxPoint x="800" y="330" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd-163" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-conversation" target="erd-message">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-164" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-message" target="erd-answer_receipt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-165" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-offering_version" target="erd-answer_receipt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="erd-166" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-conversation" target="erd-handoff_task">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="950" y="419" />
+              <mxPoint x="950" y="1047" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="erd-167" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeColor=#757575;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="erd-conversation" target="erd-demand_request">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="950" y="419" />
+              <mxPoint x="950" y="1273" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="signup" name="4 - Sign-up and roles">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="signup-1" value="Owner sign-up: the account comes first, then the business; only the backend grants the owner role" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="20" y="8" width="1080" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-2" value="Owner (browser)" style="swimlane;horizontal=0;startSize=34;html=1;fillColor=#F5F5F5;strokeColor=#BDBDBD;fontStyle=1;fontSize=12;fontColor=#555555;swimlaneFillColor=#FFFFFF;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="50" width="1080" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-3" value="FrontDesk AI API" style="swimlane;horizontal=0;startSize=34;html=1;fillColor=#F5F5F5;strokeColor=#BDBDBD;fontStyle=1;fontSize=12;fontColor=#555555;swimlaneFillColor=#FFFFFF;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="150" width="1080" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-4" value="Supabase Auth" style="swimlane;horizontal=0;startSize=34;html=1;fillColor=#F5F5F5;strokeColor=#BDBDBD;fontStyle=1;fontSize=12;fontColor=#555555;swimlaneFillColor=#FFFFFF;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="250" width="1080" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-5" value="&lt;b&gt;Open sign-up page&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;from our website&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;fontSize=12;" vertex="1" parent="signup-2">
+          <mxGeometry x="50" y="20" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-6" value="&lt;b&gt;Create account&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;email + password or Google&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;fontSize=12;" vertex="1" parent="signup-4">
+          <mxGeometry x="200" y="20" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-7" value="&lt;b&gt;Verify email&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;one-time link&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;fontSize=12;" vertex="1" parent="signup-4">
+          <mxGeometry x="350" y="20" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-8" value="&lt;b&gt;Set up MFA&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;authenticator app&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;fontSize=12;" vertex="1" parent="signup-2">
+          <mxGeometry x="500" y="20" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-9" value="&lt;b&gt;Enter business details&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;name, type, time zone&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;fontSize=12;" vertex="1" parent="signup-2">
+          <mxGeometry x="650" y="20" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-10" value="&lt;b&gt;Create business&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;owner role + audit entry&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;fontSize=12;" vertex="1" parent="signup-3">
+          <mxGeometry x="800" y="20" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-11" value="&lt;b&gt;Owner console&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;add the first listing&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#1F6FD0;strokeWidth=2;fontSize=13;fontSize=12;" vertex="1" parent="signup-2">
+          <mxGeometry x="950" y="20" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="signup-5" target="signup-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="signup-6" target="signup-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="signup-7" target="signup-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="signup-8" target="signup-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-16" value="token checked" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="signup-9" target="signup-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="signup-10" target="signup-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-18" value="Staff invite: owners add staff; staff cannot sign themselves up to a business" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="20" y="378" width="1080" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-19" value="Owner (console)" style="swimlane;horizontal=0;startSize=34;html=1;fillColor=#F5F5F5;strokeColor=#BDBDBD;fontStyle=1;fontSize=12;fontColor=#555555;swimlaneFillColor=#FFFFFF;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="420" width="1080" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-20" value="FrontDesk AI API " style="swimlane;horizontal=0;startSize=34;html=1;fillColor=#F5F5F5;strokeColor=#BDBDBD;fontStyle=1;fontSize=12;fontColor=#555555;swimlaneFillColor=#FFFFFF;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="520" width="1080" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-21" value="Staff member" style="swimlane;horizontal=0;startSize=34;html=1;fillColor=#F5F5F5;strokeColor=#BDBDBD;fontStyle=1;fontSize=12;fontColor=#555555;swimlaneFillColor=#FFFFFF;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="620" width="1080" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-22" value="&lt;b&gt;Invite staff&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;enter their email&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;fontSize=12;" vertex="1" parent="signup-19">
+          <mxGeometry x="50" y="20" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-23" value="&lt;b&gt;Create invite&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;single-use link that expires&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;fontSize=12;" vertex="1" parent="signup-20">
+          <mxGeometry x="200" y="20" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-24" value="&lt;b&gt;Open email link&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;create account&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;fontSize=12;" vertex="1" parent="signup-21">
+          <mxGeometry x="350" y="20" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-25" value="&lt;b&gt;Add staff role&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;membership + audit entry&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9E9E9E;fontSize=13;fontSize=12;" vertex="1" parent="signup-20">
+          <mxGeometry x="500" y="20" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-26" value="&lt;b&gt;Staff inbox&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#666666&quot;&gt;sees handoffs&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#1F6FD0;strokeWidth=2;fontSize=13;fontSize=12;" vertex="1" parent="signup-21">
+          <mxGeometry x="650" y="20" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="signup-22" target="signup-23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-28" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="signup-23" target="signup-24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-29" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="signup-24" target="signup-25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-30" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#757575;fontSize=11;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="signup-25" target="signup-26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="signup-31" value="Customers and callers do not register. Chat stays anonymous; contact details are saved only when a customer books, registers for an event, or asks for a follow-up." style="text;html=1;fontSize=11;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="20" y="730" width="1080" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
