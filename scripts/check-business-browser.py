@@ -108,8 +108,25 @@ with sync_playwright() as playwright:
     expect(page.get_by_label('Business name', exact=True)).to_have_value('Willow Salon')
     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
     public.screenshot(path=str(screenshots / 'salon-mobile.png'), full_page=True)
+
+    page.goto(BASE + '/operator')
+    page.get_by_role('button', name='Register a new business').click()
+    page.get_by_label('Business name', exact=True).fill('Faculty Test Motors')
+    page.get_by_label('Email', exact=True).fill('faculty-test@example.invalid')
+    page.get_by_label('Password', exact=True).fill('rehearsal')
+    page.get_by_role('button', name='Create account', exact=True).click()
+    expect(page.get_by_label('Business name', exact=True)).to_have_value('Faculty Test Motors')
+    shop = page.get_by_role('link', name='Open customer site')
+    shop_path = shop.get_attribute('href')
+    assert shop_path.startswith('/shop/') and shop_path != '/shop/rehearsal-motors'
+    assert 'Faculty Test Motors' not in page.request.get(BASE + '/api/shop').text()
+    page.get_by_role('button', name='Listings', exact=True).click()
+    expect(page.get_by_role('button', name='Toyota Camry', exact=False)).to_have_count(0)
+    login('faculty-test@example.invalid')
+    expect(page.get_by_role('link', name='Open customer site')).to_have_attribute('href', shop_path)
+
     assert not errors, errors
-    print('PASS: two business settings, approval and publication isolation, distinct FAQs and intake, saved inquiries, tenant isolation, staff permissions, reload persistence and mobile layout. Synthetic data and simulated Auth, no paid requests.')
+    print('PASS: business settings, approval and publication isolation, distinct FAQs and intake, saved inquiries, tenant isolation, staff permissions, reload persistence, mobile layout and self-service registration. Synthetic data and simulated Auth, no paid requests.')
     browser.close()
 
 # Studio uses the same public page and explicit inquiry path. Paid AI stays disabled.

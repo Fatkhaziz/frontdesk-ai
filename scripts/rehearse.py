@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import tempfile
+import uuid
 from pathlib import Path
 
 import uvicorn
@@ -28,13 +29,14 @@ def main():
         port = 8002
         os.environ.update({
             'TESTING': '1', 'FRONTDESK_REHEARSAL': '1',
+            'FRONTDESK_OPERATOR_SIGNUP': '1',
             'DATABASE_URL': 'sqlite:///' + temporary + '/rehearsal.sqlite',
             'QUESTION_MODE': 'demo', 'DRAFT_AI_ENABLED': '0',
             'XAI_API_KEY': '', 'XAI_MODEL': '',
             'SUPABASE_URL': f'http://127.0.0.1:{port}/rehearsal-auth',
             'SUPABASE_PUBLISHABLE_KEY': 'sb_publishable_rehearsal',
         })
-        from backend.main import app, identity
+        from backend.main import app, verified_auth_user
         from backend.db import connect, execute
         from scripts.seed_second_dealership import seed
 
@@ -45,26 +47,47 @@ def main():
             for business_id, name in [('rehearsal-motors', 'Lakefront Motors'), ('rehearsal-salon', 'Willow Salon'), ('rehearsal-studio', 'Northlight Studio')]:
                 execute(connection, 'INSERT INTO businesses VALUES(%s,%s)', (business_id, name))
         seed()
+        with connect() as connection:
+            for subject, business_id, role in ACCOUNTS.values():
+                execute(connection, 'INSERT INTO memberships VALUES(%s,%s,%s,TRUE)',
+                        (subject, business_id, role))
 
-        def rehearsal_identity(request: Request):
+        users = {email: rehearsal_user(subject, email) for email, (subject, _, _) in ACCOUNTS.items()}
+
+        def rehearsal_auth_user(request: Request):
             header = request.headers.get('Authorization', '')
-            subject = header.removeprefix('Bearer ')
-            for account in ACCOUNTS.values():
-                expected = make_token(account[0])
-                if header.startswith('Bearer ') and subject == expected:
-                    return {'subject': account[0], 'business_id': account[1], 'role': account[2]}
-            raise HTTPException(401, 'Use a listed rehearsal account.')
+            for user in users.copy().values():
+                if header == 'Bearer ' + make_token(user['id']):
+                    return user
+            raise HTTPException(401, 'Sign in with a rehearsal account.')
 
-        app.dependency_overrides[identity] = rehearsal_identity
+        app.dependency_overrides[verified_auth_user] = rehearsal_auth_user
 
         @app.post('/rehearsal-auth/auth/v1/token')
         async def rehearsal_login(request: Request):
             body = await request.json()
-            account = ACCOUNTS.get(body.get('email'))
-            if account is None or body.get('password') != 'rehearsal':
-                raise HTTPException(400, 'Use a listed rehearsal account and the rehearsal password.')
-            return {'access_token': make_token(account[0]), 'token_type': 'bearer', 'expires_in': 86400,
-                    'refresh_token': 'rehearsal-only', 'user': {'id': account[0], 'aud': 'authenticated', 'email': body['email']}}
+            email = str(body.get('email', '')).strip().lower()
+            user = users.get(email)
+            if user is None or body.get('password') != 'rehearsal':
+                raise HTTPException(400, 'Use a rehearsal account and the rehearsal password.')
+            return rehearsal_session(user)
+
+        @app.post('/rehearsal-auth/auth/v1/signup')
+        async def rehearsal_signup(request: Request):
+            body = await request.json()
+            email = str(body.get('email', '')).strip().lower()
+            metadata = body.get('data')
+            name = metadata.get('frontdesk_business_name') if isinstance(metadata, dict) else None
+            local, _, domain = email.partition('@')
+            if not local or domain != 'example.invalid' or body.get('password') != 'rehearsal':
+                raise HTTPException(400, 'Use an @example.invalid address and the rehearsal password.')
+            if email in users:
+                raise HTTPException(400, 'This rehearsal email already has an account. Sign in instead.')
+            if not isinstance(name, str) or not 1 <= len(name.strip()) <= 120:
+                raise HTTPException(400, 'Enter a business name.')
+            user = rehearsal_user(str(uuid.uuid4()), email, {'frontdesk_business_name': name.strip()})
+            users[email] = user
+            return rehearsal_session(user)
 
         client = TestClient(app)
         for email, domain in [('owner-motors@example.invalid', 'dealership'), ('owner-salon@example.invalid', 'salon'), ('owner-studio@example.invalid', 'photography_studio')]:
@@ -99,6 +122,15 @@ def main():
 def make_token(subject):
     payload = base64.urlsafe_b64encode(json.dumps({'sub': subject, 'exp': 4102444800}).encode()).decode().rstrip('=')
     return 'rehearsal.' + payload + '.simulated'
+
+
+def rehearsal_user(subject, email, metadata=None):
+    return {'id': subject, 'aud': 'authenticated', 'email': email, 'user_metadata': metadata or {}}
+
+
+def rehearsal_session(user):
+    return {'access_token': make_token(user['id']), 'token_type': 'bearer', 'expires_in': 86400,
+            'refresh_token': 'rehearsal-only', 'user': user}
 
 
 def sample_profile(domain):
