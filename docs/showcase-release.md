@@ -21,6 +21,12 @@ The fall demonstration uses two dealerships in the customer directory and a sepa
 2. Click **All dealerships** and open **Ridgeway Auto**. Select Chevrolet Bolt EV and Kia Telluride. The listed price difference is $6,600. In **AI chat**, send “My vehicle budget is $24,000 and I need five seats.” Check the new preferences and the sources from Ridgeway. The old selection and conversation should be gone.
 3. On the operator tab, explain that sign-in selects the business from its active membership. The storefront URL determines the scope of public shopping requests. Only the chosen business's published listings and knowledge enter a chat request.
 
+## If faculty ask to register a new business
+
+Before presenting, keep the live app open on port 8000. In a second Terminal tab in the same project folder, run `.venv/bin/python -m scripts.rehearse` and open [Operator sign-in on port 8002](http://127.0.0.1:8002/operator). Click **Register a new business**, enter a name they choose, an unused `@example.invalid` email and the password `rehearsal`. Click **Create account**. Show the new name in **Business settings** and the empty **Listings** page to show the new owner has a separate workspace.
+
+**Say.** “In this rehearsal, email verification is simulated so we can show workspace creation right away. The live app asks the operator to verify their email. Once they sign in, FrontDesk AI creates their business and owner membership together. Customers see the business after the owner publishes.”
+
 ## 1. Start with the owner
 
 **Do.** Click **Owner knowledge → Suggest customer questions with AI**. Wait for the questions to appear. Pick one you can answer from information you have. For a question about accident history or warranty terms that you can't verify, click **Staff must answer**. For a question you can substantiate, fill **Owner-provided answer** and **Source or reference (optional)** and click **Approve this answer**. Click **Save private knowledge**, tick the review checkbox and click **Publish reviewed knowledge**. Open **See published answers** and expand the question to see the result.

@@ -66,12 +66,11 @@ def verified_auth_user(request: Request):
     return user
 
 
-def verified_subject(request: Request):
-    return verified_auth_user(request)['id']
+def verified_subject(user=Depends(verified_auth_user)):
+    return user['id']
 
 
-def identity(request: Request):
-    subject = verified_subject(request)
+def identity(subject=Depends(verified_subject)):
     with connect() as c:
         member = execute(c, 'SELECT * FROM memberships WHERE subject=%s',(subject,)).fetchone()
     if not member:

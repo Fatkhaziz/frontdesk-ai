@@ -206,7 +206,11 @@ function App() {
           </div>
           <section>
             <h2>{register ? "Register your business" : "Welcome back"}</h2>
-            <p>{register ? "Confirm your email, then sign in to open your workspace." : "Sign in with your business account."}</p>
+            {register ? (
+              <p>{config?.rehearsal
+                ? "Use an @example.invalid email and the password rehearsal. This test skips the confirmation email."
+                : "Confirm your email, then sign in to open your workspace."}</p>
+            ) : <p>Sign in with your business account.</p>}
             <form
               onSubmit={(e) => {
                 e.preventDefault();

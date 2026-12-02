@@ -41,6 +41,8 @@ Open **Operator sign-in → Register a new business** and enter the business nam
 
 For hosted signup, enable `FRONTDESK_OPERATOR_SIGNUP=1`, enable Supabase email signup, add the hosted operator URL to the redirect allowlist, and configure custom SMTP for confirmation emails to external addresses.
 
+**Show new business registration without waiting for an email.** With the frontend already built, run `.venv/bin/python -m scripts.rehearse` in a second Terminal tab. At [Operator sign-in on port 8002](http://127.0.0.1:8002/operator), click **Register a new business**. Enter a name, an unused `@example.invalid` email and the password `rehearsal`. The rehearsal simulates email confirmation and opens Business settings through the same workspace creation code. New workspaces are private until the owner publishes. The rehearsal uses a temporary database that resets at shutdown.
+
 **Ridgeway showcase account recovery.** Ridgeway Auto is an existing workspace seeded by the showcase launcher. If its original login needs to be set up on a fresh showcase database, confirm the dedicated account in Supabase Authentication, launch once with `--with-second-dealership`, then link the confirmed account from the project folder:
 
 ```bash
