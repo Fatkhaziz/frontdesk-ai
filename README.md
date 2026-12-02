@@ -37,9 +37,11 @@ Rehearse by sending your first question and a follow-up in **AI chat**. Automate
 
 ### Operator accounts
 
-On the configured Mac, open **Operator sign-in → Register a new business** to create an account. Confirm the email through Supabase, sign in, then enter the new business name. The account owns only the workspace it creates. Hosted operators can enable this flow with `FRONTDESK_OPERATOR_SIGNUP=1` and configure Supabase email signup and allowed redirect URLs for the hosted address.
+Open **Operator sign-in → Register a new business** and enter the business name, email and password. After confirming the email and signing in, the operator lands in Business settings. The backend verifies the account with Supabase Auth and creates the business and its owner membership in one transaction. Returning operators keep their existing workspace. An account registered before the form collected the business name can enter it once from the app.
 
-For the **existing Ridgeway Auto workspace**, create a dedicated user in Supabase Authentication with the password you want to save, and confirm that user. After launching once with `--with-second-dealership`, link the confirmed user in a Terminal opened at the project folder:
+For hosted signup, enable `FRONTDESK_OPERATOR_SIGNUP=1`, enable Supabase email signup, add the hosted operator URL to the redirect allowlist, and configure custom SMTP for confirmation emails to external addresses.
+
+**Ridgeway showcase account recovery.** Ridgeway Auto is an existing workspace seeded by the showcase launcher. If its original login needs to be set up on a fresh showcase database, confirm the dedicated account in Supabase Authentication, launch once with `--with-second-dealership`, then link the confirmed account from the project folder:
 
 ```bash
 (set -a; source .env; set +a; .venv/bin/python -m scripts.link_ridgeway_operator --email 'ridgeway.operator@example.com')
@@ -63,7 +65,7 @@ npm test --prefix frontend
 npm run build --prefix frontend
 ```
 
-The release has 100 backend and 13 frontend tests. The [verification workflow](https://github.com/Fatkhaziz/frontdesk-ai/actions) checks Python 3.9/3.12, a disposable PostgreSQL upgrade preserving legacy records, and rendered desktop/mobile workflows with simulated Auth/Grok. CI does not establish real sign-in, live inference quality or production readiness.
+The [verification workflow](https://github.com/Fatkhaziz/frontdesk-ai/actions) checks Python 3.9/3.12, a disposable PostgreSQL upgrade preserving legacy records, and rendered desktop/mobile workflows with simulated Auth/Grok. CI does not establish real sign-in, live inference quality or production readiness.
 
 The actual model call is `provider_call` in `backend/showcase_ai.py`. Newer evidence is `ai_tasks` joined to `assistant_runs`; older business-profile Q&A uses `ai_interaction_evidence`. Inquiries are separate customer work. Password hashes are managed by Supabase Auth in `auth.users.encrypted_password`; `memberships` contains business authorization, not passwords.
 

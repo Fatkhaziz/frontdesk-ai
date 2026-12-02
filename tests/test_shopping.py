@@ -398,6 +398,46 @@ class Shopping(unittest.TestCase):
             self.assertEqual(execute(c,'SELECT COUNT(*) AS count FROM businesses').fetchone()['count'],3)
         self.assertNotIn('New Motors',self.client.get('/api/shop').text)
 
+    def test_verified_signup_provisions_once_without_claiming_an_existing_business(self):
+        from backend.main import verified_auth_user
+        user = {'id': 'new-operator', 'user_metadata': {
+            'frontdesk_business_name': ' New Motors ', 'business_id': 'a', 'role': 'owner',
+        }}
+        endpoint = '/api/operator/onboarding'
+        with patch.dict(os.environ, {'FRONTDESK_OPERATOR_SIGNUP': '1'}):
+            self.assertEqual(self.client.post(endpoint).status_code, 401)
+            app.dependency_overrides[verified_auth_user] = lambda: user
+            response = self.client.post(endpoint)
+            self.assertEqual(response.status_code, 200, response.text)
+            bid = response.json()['id']
+            self.assertNotIn(bid, ('a', 'b'))
+            self.assertEqual(self.client.post(endpoint).json(), {'id': bid})
+        with connect() as c:
+            business = execute(c, 'SELECT name FROM businesses WHERE id=%s', (bid,)).fetchone()
+            member = execute(c, 'SELECT * FROM memberships WHERE subject=%s', (user['id'],)).fetchone()
+            self.assertEqual(business['name'], 'New Motors')
+            self.assertEqual((member['business_id'], member['role'], member['active']), (bid, 'owner', True))
+            self.assertEqual(execute(c, 'SELECT COUNT(*) AS count FROM businesses').fetchone()['count'], 3)
+
+    def test_onboarding_preserves_existing_memberships_and_legacy_signup(self):
+        from backend.main import verified_auth_user
+        user = {'id': 'legacy-operator', 'user_metadata': {}}
+        app.dependency_overrides[verified_auth_user] = lambda: user
+        endpoint = '/api/operator/onboarding'
+        with patch.dict(os.environ, {'FRONTDESK_OPERATOR_SIGNUP': '0'}):
+            self.assertEqual(self.client.post(endpoint).status_code, 403)
+        with patch.dict(os.environ, {'FRONTDESK_OPERATOR_SIGNUP': '1'}):
+            self.assertEqual(self.client.post(endpoint).json(), {'id': None})
+            with connect() as c:
+                execute(c, 'INSERT INTO memberships VALUES(%s,%s,%s,TRUE)', (user['id'], 'b', 'owner'))
+            user['user_metadata']['frontdesk_business_name'] = 'Different name'
+            self.assertEqual(self.client.post(endpoint).json(), {'id': 'b'})
+            with connect() as c:
+                execute(c, 'UPDATE memberships SET active=FALSE WHERE subject=%s', (user['id'],))
+            self.assertEqual(self.client.post(endpoint).status_code, 403)
+        with connect() as c:
+            self.assertEqual(execute(c, 'SELECT COUNT(*) AS count FROM businesses').fetchone()['count'], 2)
+
     def test_suggestions_are_private_and_do_not_invent_answers(self):
         result={'questions':[{'question':'Is a history report available?','reason':'No history record is supplied.','topic':'Condition'}]}
         with patch('backend.showcase_ai.provider_call',return_value=self.envelope(result)):
