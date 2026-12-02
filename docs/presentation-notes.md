@@ -1,8 +1,19 @@
 # FrontDesk AI presentation and speaking notes
 
-Updated December 1, 2026. 20 minutes plus 5 minutes Q&A. Speaking assignments are proposed preparation roles, not retroactive implementation credit.
+Updated December 2, 2026. 20 minutes plus 5 minutes Q&A. Speaking assignments are proposed preparation roles. Each member should present work they can explain and support.
 
 Submit a file copy of the presentation by December 11, 2026 at 11:59 p.m. Eastern. The assigned presentation session must be confirmed with faculty.
+
+| Time | Slides | What to show |
+| --- | --- | --- |
+| 0:00–3:30 | 1–5 | Problem, stakeholder requirements, fall scope and success criteria. |
+| 3:30–5:45 | 6–7 | Architecture and the owner approval step. |
+| 5:45–11:00 | 8–10 | Owner knowledge, shopping across both dealerships, and staff handoff. |
+| 11:00–16:45 | 11–16 | The Grok API call, matching request evidence, account authorization and verification results. |
+| 16:45–20:00 | 17–20 | Spring plan, accountability and closing. |
+| 20:00–25:00 | 21–24 if needed | Q&A. Open the separate signup rehearsal if faculty ask for a fresh business. |
+
+Before class, sign in privately and run the live [walkthrough](showcase-release.md). Keep tabs open for the slides, owner workspace, customer directory, Supabase evidence and Grok call source. Leave the signup rehearsal running on port 8002. If Grok rejects a turn during class, show the Request log and continue with comparison and staff handoff. Use a screenshot labeled with its rehearsal date only if you captured a real successful run beforehand.
 
 ## 1 FrontDesk AI — Fall Release 1
 
@@ -102,17 +113,17 @@ Proposed speaker: Fatkhaziz. Time: 60 seconds.
 
 Switch to the owner tab. Click Owner knowledge. During rehearsal, generate once and inspect the questions; during class, use the saved result or send one explicit live request if the budget and acceptance check are ready. Explain: AI helps an owner think of questions they may not have anticipated, but it does not invent official answers. Show the private and public revision numbers. Use a verified answer or a staff route; do not publish a fictional policy as a real business commitment. Return to slides only after the next two website steps.
 
-## 9 Website: understand needs, compare and refine
+## 9 Website: shop at two independent dealerships
 
 Proposed speaker: Fatkhaziz. Time: 210 seconds.
 
-- Customer home → original dealership → compare two vehicles and ask a budget question.
+- At Lakefront Motors, compare the Honda Civic Hatchback and Honda Accord Hybrid. Ask a budget question in AI chat.
 
-- All dealerships → Ridgeway Auto → compare Chevrolet Bolt EV and Kia Telluride.
+- Return to All dealerships. At Ridgeway Auto, compare the Chevrolet Bolt EV and Kia Telluride.
 
-- Ask about a $24,000 vehicle budget and five seats. Show the new preferences and Ridgeway sources.
+- Ask which vehicle fits a $24,000 budget and five seats. Show the new preferences and Ridgeway sources.
 
-Keep the operator workspace open at `/operator`. Start the customer demo on the home page. Use the published comparison and send a budget question once at the first dealership. Return to **All dealerships**, repeat the flow at Ridgeway and point out that the new page opens with a fresh selection, budget and chat. Show the $6,600 listed price difference at Ridgeway. Explain that the backend loads published facts for the dealership in the URL and that operator access comes from the signed-in account’s membership. Verify real replies in both storefronts in rehearsal before relying on them in class.
+Start at the customer home. At Lakefront, select the Civic and Accord, then ask for five seats, a $25,000 vehicle budget and good fuel economy. Follow up by lowering the budget to $20,000 while keeping five seats. The published Civic is $18,900 and the Accord is $23,500. At Ridgeway, show that selection and conversation reset. The Bolt EV is $21,800 with five seats and the Telluride is $28,400 with seven seats. The price difference is $6,600. Verify real replies in both storefronts in rehearsal before relying on them in class.
 
 ## 10 Website: staff receive an explicit request
 
@@ -186,7 +197,7 @@ Our threat model covers spoofing, tampering, repudiation, disclosure, denial of 
 
 Proposed speaker: Amar. Time: 45 seconds.
 
-- 97 backend regressions; 13 frontend interaction tests; production build.
+- 102 backend tests and 13 frontend tests passed. The production build passed.
 
 - PostgreSQL upgrade preserves legacy records; Python 3.9/3.12 checks pass.
 
@@ -194,19 +205,19 @@ Proposed speaker: Amar. Time: 45 seconds.
 
 - Real sign-in and accepted model turns are separate live acceptance gates.
 
-Verified run https://github.com/Fatkhaziz/frontdesk-ai/actions/runs/45940859405 executed 97 backend tests on Python 3.9/3.12, 13 frontend tests, the build, isolated PostgreSQL upgrades and three rendered Chromium workflows. Application checks simulated Auth and Grok. They do not prove the quality of the latest real provider answers.
+The [Fall Release 1 verification run](https://github.com/Fatkhaziz/frontdesk-ai/actions/runs/46985141129) covered Python 3.9 and 3.12, the frontend tests and build, isolated PostgreSQL upgrades and three rendered Chromium workflows. The rehearsal workflow creates a new private owner workspace and signs back into the same workspace. Browser checks simulate Auth and Grok.
 
 ## 16 Current status and release gate
 
 Proposed speaker: Fatkhaziz. Time: 45 seconds.
 
-- Implemented: knowledge approval, inventory, comparison, chat gateway, inquiries and evidence.
+- Both dealerships have published inventory and confirmed owner accounts.
 
-- Updated: paragraph source checks preserve verified wording from the live completion.
+- FrontDesk AI creates a workspace automatically after verified sign-in.
 
-- Latest code still needs an accepted real first turn and follow-up on the configured Mac.
+- Before class, verify a live follow-up at Lakefront and one chat turn at Ridgeway.
 
-The current baseline is main commit a38131df421c0bc0db21463a5ac22387a4efa03c, merged through PR #17. Grok returns paragraphs with source references. The backend inserts exact published values and checks each paragraph. If some wording fails, it may show verified paragraphs from that same completion and record accepted_with_limits. If no paragraph is valid or the scope/preferences are unsafe, it fails clearly. There is no replay response in the customer UI. Latest real first-turn and follow-up acceptance still need confirmation on the configured Mac. CI run 45940859405 uses simulated Auth and Grok.
+The December 2 Supabase check found six published Lakefront vehicles and two published Ridgeway vehicles, with one confirmed owner account for each business. The latest recorded Lakefront shopping turn was accepted with limits, which means the app withheld some wording. The latest recorded owner suggestions were accepted. Ridgeway had no recorded shopping turn yet. Check real browser sign-in and run the first question and follow-up on the configured Mac before using them in class. The signup rehearsal simulates email verification. Unrestricted external signup requires a custom email sender in Supabase.
 
 ## 17 Completion plan preserves the full faculty scope
 
