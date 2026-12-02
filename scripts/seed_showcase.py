@@ -1,19 +1,19 @@
-"""Add clearly labeled fictional vehicles. No updates/deletes of existing records.
+"""Seed published examples or refresh the original untouched sample listings.
 
 Run only with --confirm-synthetic. Requires an existing active owner. This is not
 an interview or approval of actual business policies; knowledge starts private.
 """
 import argparse
-import json
-import uuid
-
-from backend.ai import now
 from backend.db import connect, execute
-from backend.main import Facts
-from scripts.sample_inventory import example_vehicles
+from scripts.sample_inventory import (
+    PRIMARY_BUSINESS_ID, PRIMARY_BUSINESS_NAME, PRIMARY_LEGACY_DESCRIPTION,
+    PRIMARY_LEGACY_MODELS, example_vehicles, primary_listing_id, save_sample_listing,
+)
 
 
-def seed(business_id=None):
+def seed(business_id=None, *, refresh_existing=False):
+    if refresh_existing:
+        business_id = business_id or PRIMARY_BUSINESS_ID
     with connect() as c:
         sql = "SELECT subject,business_id FROM memberships WHERE active=TRUE AND role='owner'"
         args=()
@@ -21,20 +21,25 @@ def seed(business_id=None):
             sql+=' AND business_id=%s';args=(business_id,)
         owners=execute(c,sql,args).fetchall()
         businesses={r['business_id'] for r in owners}
-        if len(businesses)!=1:
-            raise RuntimeError('Choose one existing owner business with --business-id. No records were added.')
-        business=next(iter(businesses));actor=owners[0]['subject'];added=0
+        if not businesses and refresh_existing:
+            return None
+        if len(businesses) != 1:
+            raise RuntimeError('Choose one existing owner business with --business-id.')
+        business = next(iter(businesses))
+        actor = sorted(owner['subject'] for owner in owners)[0]
+        added = refreshed = 0
+        if business == PRIMARY_BUSINESS_ID:
+            execute(c, 'UPDATE businesses SET name=%s WHERE id=%s AND name=%s',
+                    (PRIMARY_BUSINESS_NAME, business, 'Demo Motors'))
         for index, facts in enumerate(example_vehicles()):
-            facts=Facts.model_validate(facts).model_dump()
-            lid=str(uuid.uuid5(uuid.NAMESPACE_URL,'frontdesk-showcase-v1:'+business+':'+str(index)))
-            description='Fictional showcase vehicle. Specifications and price are illustrative, not a real sale offer.'
-            snapshot=json.dumps({'facts':facts,'description':description})
-            row=execute(c,'INSERT INTO listings(id,business_id,revision,facts,description,approved_revision,approved_by,published,published_revision) VALUES(%s,%s,1,%s,%s,1,%s,%s,1) ON CONFLICT(id) DO NOTHING RETURNING id',
-                        (lid,business,json.dumps(facts),description,actor,snapshot)).fetchone()
-            if row:
-                added+=1
-                execute(c,'INSERT INTO audit_events VALUES(%s,%s,%s,%s,%s,%s,%s)',(str(uuid.uuid4()),business,actor,lid,1,'synthetic_seed',now()))
-    print(f'Added {added} explicitly fictional vehicles; existing records and AI budget unchanged.')
+            action = save_sample_listing(
+                c, business, primary_listing_id(business, index), actor, facts,
+                ('Showcase', PRIMARY_LEGACY_MODELS[index]), PRIMARY_LEGACY_DESCRIPTION,
+                create=not refresh_existing,
+            )
+            added += action == 'synthetic_seed'
+            refreshed += action == 'synthetic_refresh'
+    print(f'Added {added} and refreshed {refreshed} sample listings.')
     print('Customer page: http://127.0.0.1:8000/shop/'+business)
     return business
 
@@ -42,8 +47,9 @@ def seed(business_id=None):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--business-id');p.add_argument('--confirm-synthetic',action='store_true',required=True)
+    p.add_argument('--refresh-existing', action='store_true')
     args=p.parse_args()
-    try:seed(args.business_id)
+    try:seed(args.business_id, refresh_existing=args.refresh_existing)
     except Exception as e:
         print('Example setup stopped ('+type(e).__name__+'). Choose a single existing owner business and check migration state privately.')
         raise SystemExit(1) from None

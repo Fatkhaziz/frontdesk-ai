@@ -456,7 +456,7 @@ export default function ListingEditor({
           <summary>Listing management</summary>
           <p>
             Unpublish hides this listing. Delete permanently removes its saved
-            facts, public page, vehicle-specific inquiries and linked vehicle AI history. Shopping consultations and showcase evidence retain their submitted snapshots.
+            facts, public page, vehicle-specific inquiries and linked vehicle AI history. Saved shopping consultations retain their submitted details.
           </p>
           <div className="actions">
             {car.published_revision !== null && (

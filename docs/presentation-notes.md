@@ -108,7 +108,7 @@ Proposed speaker: Fatkhaziz. Time: 210 seconds.
 
 - Customer home → original dealership → compare two vehicles and ask a budget question.
 
-- All dealerships → Ridgeway Auto Demo → compare City EV and Trail AWD.
+- All dealerships → Ridgeway Auto → compare Chevrolet Bolt EV and Kia Telluride.
 
 - Ask about a $24,000 vehicle budget and five seats. Show the new preferences and Ridgeway sources.
 

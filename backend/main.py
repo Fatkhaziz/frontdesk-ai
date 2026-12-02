@@ -48,7 +48,7 @@ async def trace(request: Request, next_handler):
     return response
 
 
-def identity(request: Request):
+def verified_subject(request: Request):
     token = request.headers.get('authorization','')
     if not token.startswith('Bearer '):
         raise HTTPException(401, 'Sign in required')
@@ -63,10 +63,18 @@ def identity(request: Request):
     user = r.json()
     if not user.get('email_confirmed_at'):
         raise HTTPException(403, 'Verify your email')
+    return user['id']
+
+
+def identity(request: Request):
+    subject = verified_subject(request)
     with connect() as c:
-        member = execute(c, 'SELECT * FROM memberships WHERE subject=%s AND active=TRUE',(user['id'],)).fetchone()
+        member = execute(c, 'SELECT * FROM memberships WHERE subject=%s',(subject,)).fetchone()
     if not member:
-        raise HTTPException(403, 'Ask the administrator to provision your business membership')
+        raise HTTPException(403, 'This account does not have a business workspace yet.',
+                            headers={'X-Workspace-Required': '1'})
+    if not member['active']:
+        raise HTTPException(403, 'Your business membership is inactive.')
     return dict(member)
 
 
@@ -81,6 +89,30 @@ app.include_router(shopping_router(identity, owner))
 
 class Strict(BaseModel):
     model_config = ConfigDict(extra='forbid')
+
+
+class NewWorkspace(Strict):
+    name: str = Field(min_length=1, max_length=120)
+
+    @field_validator('name', mode='before')
+    @classmethod
+    def trim_name(cls, name):
+        return name.strip() if isinstance(name, str) else name
+
+
+@app.post('/api/operator/business', status_code=201)
+def create_workspace(body: NewWorkspace, subject=Depends(verified_subject)):
+    if os.getenv('FRONTDESK_OPERATOR_SIGNUP') != '1':
+        raise HTTPException(403, 'Operator registration is unavailable.')
+    business_id = str(uuid.uuid4())
+    with connect() as c:
+        execute(c, 'INSERT INTO businesses(id,name) VALUES(%s,%s)', (business_id, body.name))
+        created = execute(c, '''INSERT INTO memberships(subject,business_id,role,active)
+            VALUES(%s,%s,'owner',TRUE) ON CONFLICT(subject) DO NOTHING RETURNING subject''',
+            (subject, business_id)).fetchone()
+        if not created:
+            raise HTTPException(409, 'This account already has a business membership.')
+    return {'id': business_id}
 
 class Facts(Strict):
     make: str = Field(min_length=1,max_length=80)
@@ -161,6 +193,7 @@ def health():
 def config():
     url, key = supabase_config()
     return {'supabaseUrl':url,'supabaseKey':key,'questionMode':question_mode(),'aiEnabled':ai_enabled(),
+            'operatorSignupEnabled': os.getenv('FRONTDESK_OPERATOR_SIGNUP') == '1',
             'shoppingAiEnabled':question_mode() == 'ai' and bool(os.getenv('XAI_API_KEY') and os.getenv('XAI_MODEL')),
             'rehearsal': os.getenv('TESTING') == '1' and os.getenv('FRONTDESK_REHEARSAL') == '1'}
 
@@ -243,8 +276,13 @@ def unpublish(lid:str,m=Depends(owner)):
 
 @app.get('/api/public/{lid}')
 def public(lid:str):
-    with connect() as c: row=record(c,lid,public=True)
-    return {**json.loads(row['published']),'revision':row['published_revision'],'shop_url':'/shop/'+row['business_id']}
+    with connect() as c:
+        row = record(c,lid,public=True)
+        business = execute(c, '''SELECT b.name, p.published FROM businesses b
+            LEFT JOIN business_profiles p ON p.business_id=b.id WHERE b.id=%s''', (row['business_id'],)).fetchone()
+    profile = json.loads(business['published']) if business['published'] else {}
+    return {**json.loads(row['published']), 'revision':row['published_revision'],
+            'shop_url':'/shop/'+row['business_id'], 'business_name':profile.get('name') or business['name']}
 
 @app.post('/api/public/{lid}/questions')
 def question(lid:str,body:Question):

@@ -24,7 +24,8 @@ QUESTIONS = (
 
 def verify(business, destination):
     data=catalog(business)
-    cars=sorted(data['listings'],key=lambda l:(l['facts']['model'] not in ('Compact Hatch','City Hybrid'),l['facts']['model']))[:2]
+    cars=sorted(data['listings'],key=lambda l:(l['facts']['model'] not in (
+        'Civic Hatchback EX','Accord Hybrid EX-L','Compact Hatch','City Hybrid'),l['facts']['model']))[:2]
     if len(cars)!=2:
         raise RuntimeError('At least two published vehicles are required; no request sent.')
     destination=Path(destination);destination.mkdir(parents=True,exist_ok=True)
@@ -73,11 +74,13 @@ def main():
         if not budget.get('configured') or budget['mode']!='preparation':
             raise RuntimeError('Explicit preparation allowance is required; no request sent.')
         owners=execute(c,"SELECT DISTINCT business_id FROM memberships WHERE active=TRUE AND role='owner'").fetchall()
-    if len(owners)!=1:
-        raise RuntimeError('A single configured owner business is required; no request sent.')
+    business_ids = [row['business_id'] for row in owners]
+    business = 'demo-dealer' if 'demo-dealer' in business_ids else business_ids[0] if len(business_ids) == 1 else None
+    if not business:
+        raise RuntimeError('The primary showcase business could not be identified; no request sent.')
     os.umask(0o077)
     folder=Path.home()/'Desktop'/'FrontDesk-AI-Live-Acceptance'/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
-    return 0 if verify(owners[0]['business_id'],folder) else 1
+    return 0 if verify(business,folder) else 1
 
 
 if __name__=='__main__':

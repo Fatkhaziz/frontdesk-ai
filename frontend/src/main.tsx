@@ -30,12 +30,15 @@ function App() {
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   const lock = useRef(false);
+  const [register, setRegister] = useState(false);
+  const [needsWorkspace, setNeedsWorkspace] = useState(false);
+  const [businessName, setBusinessName] = useState("");
   const [cars, setCars] = useState<Car[]>([]),
     [car, setCar] = useState<Car | null>(null),
     [inbox, setInbox] = useState<any[]>([]);
   const [editorStage, setEditorStage] = useState(1);
   const [listingSearch, setListingSearch] = useState("");
-  const [listingFilter, setListingFilter] = useState("all");
+  const [listingFilter, setListingFilter] = useState("published");
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [tab, setTab] = useState(new URLSearchParams(location.search).get("view") === "request-log" ? "Request log" : "Listings"),
     [editorKey, setEditorKey] = useState(0);
@@ -78,7 +81,7 @@ function App() {
         typeof data.detail === "string"
           ? data.detail
           : "We could not complete that action. Please try again.",
-      ), { requestId });
+      ), { requestId, workspaceRequired: r.headers.get("X-Workspace-Required") === "1" });
     }
     return data;
   }
@@ -118,6 +121,23 @@ function App() {
     setWorkspace(ws);
     return cs as Car[];
   }
+  async function openWorkspace() {
+    try {
+      const cs = await load();
+      const published = cs.filter((c) => c.published_revision !== null);
+      const initial = published.length ? published : cs;
+      setListingFilter(published.length ? "published" : "draft");
+      select(initial.find((c) => c.id === sessionStorage.getItem("frontdesk-selected-listing")) ||
+        defaultCar(initial) || null);
+      setNeedsWorkspace(false);
+    } catch (err) {
+      if ((err as { workspaceRequired?: boolean }).workspaceRequired && config?.operatorSignupEnabled) {
+        setNeedsWorkspace(true);
+        return;
+      }
+      throw err;
+    }
+  }
   useEffect(() => {
     api("/config")
       .then(setConfig)
@@ -126,18 +146,7 @@ function App() {
       );
   }, []);
   useEffect(() => {
-    if (token)
-      run(async () => {
-        const cs = await load();
-        select(
-          cs.find(
-            (c) =>
-              c.id === sessionStorage.getItem("frontdesk-selected-listing"),
-          ) ||
-            defaultCar(cs) ||
-            null,
-        );
-      });
+    if (token) void run(openWorkspace);
   }, [!!token]);
   const salon = workspace?.profile && workspace.profile.domain !== "dealership";
   const tabs = [
@@ -150,8 +159,8 @@ function App() {
     ? "Request log"
     : tabs.includes(tab) ? tab : "Business settings";
   return (
-    <main className={token && operator ? "owner-app" : "public-app"}>
-      {(!token || shopId || businessId || lid) && <header>
+    <main className={token && operator && workspace ? "owner-app" : "public-app"}>
+      {(!workspace || shopId || businessId || lid) && <header>
         <a className="brand" href="/">
           <Icon name="brand" /> FrontDesk <strong>AI</strong>
         </a>
@@ -191,8 +200,8 @@ function App() {
             </p>
           </div>
           <section>
-            <h2>Welcome back</h2>
-            <p>Sign in with your verified business account.</p>
+            <h2>{register ? "Create an operator account" : "Welcome back"}</h2>
+            <p>{register ? "Confirm your email, then sign in to set up your business." : "Sign in with your business account."}</p>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -200,6 +209,21 @@ function App() {
                   if (!config)
                     throw Error("Please wait for the service to connect.");
                   if (!authClient) throw Error("Sign-in configuration is unavailable.");
+                  if (register) {
+                    const { data, error } = await authClient.auth.signUp({
+                      email: email.trim(), password,
+                      options: { emailRedirectTo: window.location.origin + "/operator" },
+                    });
+                    if (error) throw Error(error.message);
+                    setPassword("");
+                    setRegister(false);
+                    if (data.session) {
+                      setToken(data.session.access_token);
+                    } else {
+                      setMessage("Check your email to confirm your account, then sign in.");
+                    }
+                    return;
+                  }
                   const { data, error } = await authClient.auth.signInWithPassword({
                     email,
                     password,
@@ -228,21 +252,52 @@ function App() {
                 <input
                   type="password"
                   required
-                  autoComplete="current-password"
+                  autoComplete={register ? "new-password" : "current-password"}
+                  minLength={register ? 8 : undefined}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </label>
               <button className="primary" disabled={busy || !config}>
-                {busy ? "Signing in…" : "Sign in"}
+                {busy ? "Please wait…" : register ? "Create account" : "Sign in"}
               </button>
             </form>
-            <small>
-              After refreshing, sign in again. Your saved records and selected
-              listing will be restored.
-            </small>
+            {config?.operatorSignupEnabled && (
+              <button type="button" className="text-button" disabled={busy} onClick={() => {
+                setRegister(!register);
+                setPassword("");
+                setMessage("");
+              }}>{register ? "Back to sign in" : "Register a new business"}</button>
+            )}
           </section>
         </div>
+      ) : !workspace ? (
+        <section>
+          {needsWorkspace ? <>
+            <h1>Set up your business</h1>
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              void run(async () => {
+                await api("/operator/business", "POST", { name: businessName.trim() });
+                setBusinessName("");
+                await openWorkspace();
+                setTab("Business settings");
+              });
+            }}>
+              <label>Business name
+                <input required maxLength={120} value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
+              </label>
+              <button className="primary" disabled={busy || !businessName.trim()}>Create workspace</button>
+            </form>
+          </> : !message && <p role="status">Loading your workspace…</p>}
+          {message && <p role="alert">{message}</p>}
+          <button className="text-button" disabled={busy} onClick={() => {
+            void authClient?.auth.signOut();
+            setToken("");
+            setNeedsWorkspace(false);
+            setMessage("");
+          }}>Sign out</button>
+        </section>
       ) : (
         <div className="owner-shell">
           <aside className="workspace-sidebar" aria-label="Business workspace">
@@ -322,11 +377,9 @@ function App() {
                     onClick={() =>
                       run(async () => {
                         const cs = await load();
-                        select(
-                          cs.find((c) => c.id === car?.id) ||
-                            defaultCar(cs) ||
-                            null,
-                        );
+                        const visible = cs.filter((c) => listingFilter === "all" ||
+                          (listingFilter === "published") === (c.published_revision !== null));
+                        select(visible.find((c) => c.id === car?.id) || defaultCar(visible) || null);
                         setMessage("Saved records refreshed.");
                       })
                     }
@@ -346,7 +399,13 @@ function App() {
                 <aside className="listing-list" aria-label="Saved vehicles">
                   <div className="listing-tools">
                     <label>Find a vehicle<input type="search" placeholder="Make, model or year" value={listingSearch} onChange={e => setListingSearch(e.target.value)} /></label>
-                    <label>Show<select value={listingFilter} onChange={e => setListingFilter(e.target.value)}><option value="all">All listings ({cars.length})</option><option value="published">Published</option><option value="draft">Private drafts</option></select></label>
+                    <label>Show<select aria-label="Filter listings" value={listingFilter} onChange={e => {
+                      const filter = e.target.value;
+                      setListingFilter(filter);
+                      if (filter !== "all" && (!car || (filter === "published") !== (car.published_revision !== null))) {
+                        select(defaultCar(cars.filter((c) => (filter === "published") === (c.published_revision !== null))) || null);
+                      }
+                    }}><option value="published">Published</option><option value="draft">Private drafts</option><option value="all">All listings</option></select></label>
                   </div>
                   {cars.length === 0 && (
                     <p className="empty">
@@ -395,7 +454,7 @@ function App() {
                           <span className="duplicate">
                             {defaultCar(matches)?.id === c.id
                               ? "Latest published copy"
-                              : "Duplicate / rehearsal copy"}
+                              : "Earlier listing"}
                           </span>
                         )}
                       </button>
@@ -416,6 +475,7 @@ function App() {
                   }}
                   onSaved={(c) => {
                     setCar(c);
+                    if (listingFilter !== "all") setListingFilter(c.published_revision === null ? "draft" : "published");
                     setEditorKey((k) => k + 1);
                     sessionStorage.setItem("frontdesk-selected-listing", c.id);
                   }}

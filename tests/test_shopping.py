@@ -363,6 +363,41 @@ class Shopping(unittest.TestCase):
             self.assertEqual(execute(c,'SELECT calls FROM ai_budget').fetchone()['calls'],9)
         self.assertEqual(self.client.get('/api/public/'+self.ids[0]).json()['facts']['price'],2350000)
 
+    def test_sample_refresh_preserves_an_edited_draft_and_listing_links(self):
+        from scripts.sample_inventory import PRIMARY_LEGACY_DESCRIPTION, primary_listing_id
+        from scripts.seed_showcase import seed
+        with connect() as c:
+            execute(c, 'INSERT INTO memberships VALUES(%s,%s,%s,TRUE)', ('owner-a','a','owner'))
+            for index, model, revision in [(0,'City Hybrid',1), (2,'Compact Hatch',2)]:
+                facts = {**self.facts, 'make':'Showcase', 'model':model, 'synthetic':True}
+                lid = primary_listing_id('a', index)
+                snapshot = json.dumps({'facts': facts, 'description': PRIMARY_LEGACY_DESCRIPTION})
+                execute(c, '''INSERT INTO listings VALUES(%s,%s,%s,%s,%s,1,%s,%s,1)''',
+                        (lid,'a',revision,json.dumps(facts),PRIMARY_LEGACY_DESCRIPTION,'owner-a',snapshot))
+        seed('a', refresh_existing=True)
+        seed('a', refresh_existing=True)
+        refreshed = self.client.get('/api/public/' + primary_listing_id('a', 0)).json()
+        self.assertEqual((refreshed['facts']['model'], refreshed['revision']), ('Accord Hybrid EX-L',2))
+        self.assertEqual(self.client.get('/api/public/' + primary_listing_id('a', 2)).json()['facts']['model'], 'Compact Hatch')
+        self.assertEqual(len(self.client.get('/api/listings').json()),4)
+
+    def test_registration_creates_one_isolated_workspace_for_a_confirmed_user(self):
+        from backend.main import verified_subject
+        app.dependency_overrides[verified_subject] = lambda: 'new-operator'
+        with patch.dict(os.environ, {'FRONTDESK_OPERATOR_SIGNUP':'0'}):
+            self.assertEqual(self.client.post('/api/operator/business',json={'name':'New Motors'}).status_code,403)
+        with patch.dict(os.environ, {'FRONTDESK_OPERATOR_SIGNUP':'1'}):
+            self.assertEqual(self.client.post('/api/operator/business',json={'name':'  '}).status_code,422)
+            response = self.client.post('/api/operator/business',json={'name':' New Motors '})
+            self.assertEqual(response.status_code,201,response.text)
+            bid = response.json()['id']
+            self.assertEqual(self.client.post('/api/operator/business',json={'name':'Duplicate'}).status_code,409)
+        with connect() as c:
+            member = execute(c,'SELECT business_id,role FROM memberships WHERE subject=%s',('new-operator',)).fetchone()
+            self.assertEqual((member['business_id'],member['role']),(bid,'owner'))
+            self.assertEqual(execute(c,'SELECT COUNT(*) AS count FROM businesses').fetchone()['count'],3)
+        self.assertNotIn('New Motors',self.client.get('/api/shop').text)
+
     def test_suggestions_are_private_and_do_not_invent_answers(self):
         result={'questions':[{'question':'Is a history report available?','reason':'No history record is supplied.','topic':'Condition'}]}
         with patch('backend.showcase_ai.provider_call',return_value=self.envelope(result)):

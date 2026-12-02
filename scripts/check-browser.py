@@ -11,26 +11,41 @@ import time
 from pathlib import Path
 from unittest.mock import patch
 
-os.environ.update(TESTING='1', QUESTION_MODE='ai', DRAFT_AI_ENABLED='1', XAI_API_KEY='mock-only', XAI_MODEL='mock-only', SUPABASE_URL='https://demo.invalid', SUPABASE_PUBLISHABLE_KEY='sb_publishable_mock')
+os.environ.update(TESTING='1', QUESTION_MODE='ai', DRAFT_AI_ENABLED='1', XAI_API_KEY='mock-only', XAI_MODEL='mock-only', SUPABASE_URL='https://demo.invalid', SUPABASE_PUBLISHABLE_KEY='sb_publishable_mock', FRONTDESK_OPERATOR_SIGNUP='1')
 from fastapi import Request, HTTPException
-from backend.main import app, identity
+from backend.main import app, identity, verified_subject
 from backend.db import connect, execute
 from fastapi.testclient import TestClient
 from playwright.sync_api import sync_playwright, expect
 import uvicorn
 
 logging.disable(logging.CRITICAL)
+
+def token_for(subject):
+    payload = base64.urlsafe_b64encode(json.dumps({'sub':subject,'exp':int(time.time())+3600}).encode()).decode().rstrip('=')
+    return 'test.'+payload+'.test'
+
+
 with tempfile.TemporaryDirectory() as tmp:
     os.environ['DATABASE_URL']='sqlite:///'+tmp+'/browser.sqlite'
     with connect() as c:
         for migration in sorted(Path('migrations').glob('*.sql')):
             c.executescript(migration.read_text().split('-- Application data')[0].split('REVOKE')[0]+'COMMIT;')
         execute(c,'INSERT INTO businesses VALUES(%s,%s)',('browser','Demo Motors'))
+    registration_token = token_for('new-owner')
     def test_identity(request: Request):
-        if not request.headers.get('authorization','').startswith('Bearer '):
+        authorization = request.headers.get('authorization','')
+        if not authorization.startswith('Bearer '):
             raise HTTPException(401,'Sign in required')
+        if authorization == 'Bearer ' + registration_token:
+            with connect() as c:
+                member = execute(c,'SELECT * FROM memberships WHERE subject=%s',('new-owner',)).fetchone()
+            if not member:
+                raise HTTPException(403,'Create a workspace',headers={'X-Workspace-Required':'1'})
+            return dict(member)
         return {'business_id':'browser','role':'owner','subject':'browser-owner'}
     app.dependency_overrides[identity]=test_identity
+    app.dependency_overrides[verified_subject]=lambda: 'new-owner'
     api=TestClient(app)
     headers={'Authorization':'Bearer browser-test'}
     facts={'make':'Toyota','model':'Camry','year':2022,'price':2350000,'mileage':42000,'availability':'available'}
@@ -38,6 +53,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for _ in range(2):
         r=api.post('/api/listings',headers=headers,json={'facts':facts,'description':'Approved demonstration Camry.'});ids.append(r.json()['id'])
         api.post('/api/listings/'+ids[-1]+'/publish',headers=headers,json={'expected_revision':1,'confirm_approval':True})
+    api.post('/api/listings',headers=headers,json={'facts':{**facts,'make':'BMW','model':'M2'}})
     def mock_ai(business,kind,payload,*args):
         return {'description':'2022 Toyota Camry. $23,500 USD. 42,000 miles. Available.'} if kind=='draft' else {'intent':'facts','fields':['price','mileage'] if 'mileage' in payload['question'].lower() else ['price']}
     server=uvicorn.Server(uvicorn.Config(app,host='127.0.0.1',port=8001,log_level='critical',access_log=False))
@@ -52,8 +68,10 @@ with tempfile.TemporaryDirectory() as tmp:
             context=browser.new_context()
             page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(type(e).__name__))
             def login_route(route):
-                payload=base64.urlsafe_b64encode(json.dumps({'sub':'browser-owner','exp':int(time.time())+3600}).encode()).decode().rstrip('=')
-                route.fulfill(status=200,content_type='application/json',body=json.dumps({'access_token':'test.'+payload+'.test','token_type':'bearer','expires_in':3600,'refresh_token':'mock-only','user':{'id':'browser-owner','aud':'authenticated','email':'owner@example.invalid'}}))
+                email=route.request.post_data_json['email']
+                is_new=email=='new-owner@example.invalid'
+                subject='new-owner' if is_new else 'browser-owner'
+                route.fulfill(status=200,content_type='application/json',body=json.dumps({'access_token':registration_token if is_new else token_for(subject),'token_type':'bearer','expires_in':3600,'refresh_token':'mock-only','user':{'id':subject,'aud':'authenticated','email':email}}))
             context.route('https://demo.invalid/auth/v1/token**',login_route)
             def login():
                 page.get_by_label('Email',exact=True).fill('owner@example.invalid');page.get_by_label('Password',exact=True).fill('mock-only');page.get_by_role('button',name='Sign in',exact=True).click()
@@ -61,8 +79,12 @@ with tempfile.TemporaryDirectory() as tmp:
             page.goto('http://127.0.0.1:8001/operator');login()
             expect(page.get_by_role('button',name='Listings',exact=True)).to_have_attribute('aria-current','page')
             expect(page.get_by_label('Price (USD)',exact=True)).to_have_value('23500')
+            expect(page.get_by_role('button',name='BMW M2',exact=False)).to_have_count(0)
+            page.get_by_label('Filter listings',exact=True).select_option('draft')
+            expect(page.get_by_role('button',name='BMW M2',exact=False)).to_be_visible()
+            page.get_by_label('Filter listings',exact=True).select_option('published')
             selected=context.request.get('http://127.0.0.1:8001/api/listings',headers=headers).json()
-            latest=max(selected,key=lambda c:c['published_at']);lid=latest['id']
+            latest=max(selected,key=lambda c:c['published_at'] or '');lid=latest['id']
             page.get_by_label('Make',exact=True).fill(' ');page.get_by_role('button',name='Save vehicle details').click()
             expect(page.get_by_role('status')).to_have_text('Enter the vehicle make.')
             assert 'Pydantic' not in page.locator('body').inner_text()
@@ -103,8 +125,25 @@ with tempfile.TemporaryDirectory() as tmp:
             assert public.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
             page.set_viewport_size({'width':390,'height':844});expect(page.get_by_role('button',name='+ New listing')).to_be_visible()
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+            signup = context.new_page()
+            context.route('https://demo.invalid/auth/v1/signup**',lambda route: route.fulfill(
+                status=200,content_type='application/json',
+                body=json.dumps({'id':'new-owner','aud':'authenticated','email':'new-owner@example.invalid'})))
+            signup.goto('http://127.0.0.1:8001/operator')
+            signup.get_by_role('button',name='Register a new business').click()
+            signup.get_by_label('Email',exact=True).fill('new-owner@example.invalid')
+            signup.get_by_label('Password',exact=True).fill('mock-only')
+            signup.get_by_role('button',name='Create account').click()
+            expect(signup.get_by_role('alert')).to_contain_text('Check your email')
+            signup.get_by_label('Password',exact=True).fill('mock-only')
+            signup.get_by_role('button',name='Sign in',exact=True).click()
+            expect(signup.get_by_role('heading',name='Set up your business')).to_be_visible()
+            signup.get_by_label('Business name').fill('North Harbor Auto')
+            signup.get_by_role('button',name='Create workspace').click()
+            expect(signup.get_by_label('Business name',exact=True)).to_have_value('North Harbor Auto')
+            expect(signup.get_by_role('button',name='BMW M2',exact=False)).to_have_count(0)
             assert not errors,errors
-            print('Browser PASS: mocked sign-in, default selection, dollar entry, friendly validation, private snapshot isolation, refresh/re-login, mocked Grok/edit/save/approve/publish, public chat/handoff, inbox/status, delete cancel/confirm/cleanup, mobile widths; zero runtime errors. No real data or paid AI used.')
+            print('Browser PASS: mocked registration and sign-in, workspace creation, published-first listings, dollar entry, friendly validation, private snapshot isolation, refresh/re-login, mocked Grok/edit/save/approve/publish, public chat/handoff, inbox/status, delete cancel/confirm/cleanup, mobile widths; zero runtime errors. No real data or paid AI used.')
             browser.close()
     finally:
         server.should_exit=True;thread.join(timeout=5);app.dependency_overrides.clear()

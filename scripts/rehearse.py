@@ -42,7 +42,7 @@ def main():
             connection.executescript(Path('migrations/001_demo.sql').read_text().split('-- Application data')[0] + 'COMMIT;')
             for migration in [p.name for p in sorted(Path('migrations').glob('*.sql')) if p.name != '001_demo.sql']:
                 connection.executescript(Path('migrations', migration).read_text().split('REVOKE')[0] + 'COMMIT;')
-            for business_id, name in [('rehearsal-motors', 'Demo Motors'), ('rehearsal-salon', 'Demo Salon'), ('rehearsal-studio', 'Demo Studio')]:
+            for business_id, name in [('rehearsal-motors', 'Lakefront Motors'), ('rehearsal-salon', 'Willow Salon'), ('rehearsal-studio', 'Northlight Studio')]:
                 execute(connection, 'INSERT INTO businesses VALUES(%s,%s)', (business_id, name))
         seed()
 
@@ -82,7 +82,7 @@ def main():
         from scripts.sample_inventory import example_vehicles
         for facts in example_vehicles():
             headers={'Authorization':'Bearer '+make_token('motors-owner')}
-            result=client.post('/api/listings',headers=headers,json={'facts':facts,'description':'Fictional showcase vehicle, not a real sale offer.'})
+            result=client.post('/api/listings',headers=headers,json={'facts':facts,'description':'Sample listing. Price and mileage are illustrative.'})
             assert result.status_code==201
             assert client.post('/api/listings/'+result.json()['id']+'/publish',headers=headers,json={'expected_revision':1,'confirm_approval':True}).status_code==200
 
@@ -105,8 +105,8 @@ def sample_profile(domain):
     salon = domain == 'salon'
     studio = domain == 'photography_studio'
     return {
-        'name': 'Demo Studio' if studio else 'Demo Salon' if salon else 'Demo Motors', 'domain': domain,
-        'about': 'Synthetic rehearsal business. Inquiries go to this business’s staff inbox.',
+        'name': 'Northlight Studio' if studio else 'Willow Salon' if salon else 'Lakefront Motors', 'domain': domain,
+        'about': 'View our services or send our team an inquiry.',
         'contact': 'studio@example.invalid' if studio else 'salon@example.invalid' if salon else 'motors@example.invalid',
         'time_zone': 'America/New_York',
         'hours': [{'day': day, 'opens': '10:00' if salon else '09:00', 'closes': '18:00' if salon else '17:00'} for day in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']],
