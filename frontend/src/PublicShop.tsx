@@ -293,6 +293,9 @@ export default function PublicShop({
           </button>
         ))}
       </nav>
+      {data.listings.some((listing) => listing.facts.synthetic) && (
+        <p className="muted">Sample listings use illustrative prices and mileage.</p>
+      )}
       {selected.length > 0 && tab !== "FAQs" && (
         <div className="selection-tray" aria-label="Selected vehicles">
           <span><strong>Selected:</strong> {chosen.map((car) => car.facts.model).join(", ")}</span>
@@ -508,15 +511,12 @@ export default function PublicShop({
                       <span
                         className={
                           "badge " +
-                          (l.facts.availability === "available" ? "green" : "")
+                          (!l.facts.synthetic && l.facts.availability === "available" ? "green" : "")
                         }
                       >
-                        {l.facts.availability}
+                        {l.facts.synthetic ? "Sample listing" : l.facts.availability}
                       </span>
                       <h3>{vehicleName(l.facts)}</h3>
-                      {l.facts.synthetic && (
-                        <small className="badge">Fictional example</small>
-                      )}
                       <p className="card-price">{money(l.facts.price)}</p>
                       <p>
                         {l.facts.mileage.toLocaleString()} miles ·{" "}

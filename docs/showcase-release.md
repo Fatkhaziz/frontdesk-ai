@@ -12,13 +12,13 @@ The fall demonstration uses two dealerships in the customer directory and a sepa
    bash scripts/launch-showcase.sh --practice --with-second-dealership
    ```
 
-3. Open the [customer home](http://127.0.0.1:8000/) and [operator sign-in](http://127.0.0.1:8000/operator) in separate tabs. Use the existing operator account for the original dealership. The setup flag adds Ridgeway Auto Demo and keeps existing records. A real account for Ridgeway would need its own active business membership.
+3. Open the [customer home](http://127.0.0.1:8000/) and [operator sign-in](http://127.0.0.1:8000/operator) in separate tabs. Use the existing operator account for the original dealership. The setup flag adds Ridgeway Auto and keeps existing records. A real account for Ridgeway would need its own active business membership.
 4. Before sharing your screen, sign in to Supabase and open the [repository](https://github.com/Fatkhaziz/frontdesk-ai) in a third tab. The only AI calls in the walkthrough below are the actions you click. The standard launch builds and serves the website without calling Grok. In **Request log → Service and usage details** you can check the practice allowance.
 
 ## Show both dealerships
 
 1. Choose the original dealership on the customer home and compare two published vehicles. In **AI chat**, send a budget and seating request. Look for the updated preferences and cited listings.
-2. Click **All dealerships** and open **Ridgeway Auto Demo**. Select City EV and Trail AWD. The listed price difference is $6,600. In **AI chat**, send “My vehicle budget is $24,000 and I need five seats.” Check the new preferences and the sources from Ridgeway. The old selection and conversation should be gone.
+2. Click **All dealerships** and open **Ridgeway Auto**. Select Chevrolet Bolt EV and Kia Telluride. The listed price difference is $6,600. In **AI chat**, send “My vehicle budget is $24,000 and I need five seats.” Check the new preferences and the sources from Ridgeway. The old selection and conversation should be gone.
 3. On the operator tab, explain that sign-in selects the business from its active membership. The storefront URL determines the scope of public shopping requests. Only the chosen business's published listings and knowledge enter a chat request.
 
 ## 1. Start with the owner
@@ -31,9 +31,9 @@ The fall demonstration uses two dealerships in the customer directory and a sepa
 
 ## 2. Compare actual inventory records
 
-**Do.** In the customer tab, click **Inventory**. Check **Compare this vehicle** on **Compact Hatch** and **City Hybrid**. Click **Compare selected (2)**. Point to their asking prices, mileage, seats, documented MPG, cargo and the price difference. These two entries are labeled fictional examples.
+**Do.** In the customer tab, click **Inventory**. Check **Compare this vehicle** on **Honda Civic Hatchback** and **Honda Accord Hybrid**. Click **Compare selected (2)**. Point to their asking prices, mileage, seats, documented MPG, cargo and the price difference. These two entries are marked as sample listings.
 
-**Say.** “The comparison comes from the latest published version of each selected car. The server subtracts the listed prices in cents. The Compact Hatch is cheaper and has more published cargo space. The City Hybrid has higher published combined MPG. A missing specification stays blank as ‘Not provided.’”
+**Say.** “The comparison comes from the latest published version of each selected car. The server subtracts the listed prices in cents. The Honda Civic Hatchback has a lower sample price. The Honda Accord Hybrid has higher published combined MPG. A missing specification stays blank as ‘Not provided.’”
 
 **Point.** [PublicShop.tsx](../frontend/src/PublicShop.tsx) sends the selected IDs and buyer preferences to `POST /api/shop/{business_id}/compare`. In [shopping.py](../backend/shopping.py), `catalog` reads `public.listings.published` and `published_revision` for that business. `comparison_result` computes the difference and `assessments` checks the buyer's needs against the facts. Open the resulting comparison next to those two records in Supabase. The compare action uses database facts and arithmetic.
 
@@ -43,7 +43,7 @@ Stay in the **same customer tab** so it keeps both selected cars. Click **AI cha
 
 - **First turn.** “My vehicle-price budget is $25,000. I need five seats for commuting and prefer fuel economy. Which of these two cars fits better, and what would you ask me next?”
 - **Follow-up.** Answer the assistant's actual question. Then try “Raise my vehicle-price budget to $30,000 and retain five seats. What changes?” Show the updated budget under **Your preferences**.
-- **If asked about a fair price.** “Is the City Hybrid a fair price? What would you need to know before deciding?” Show the listed price, the comparison and any missing condition, fee or market evidence the assistant explains. This dealership's inventory alone cannot establish market value.
+- **If asked about a fair price.** “Is the Honda Accord Hybrid a fair price? What would you need to know before deciding?” Show the listed price, the comparison and any missing condition, fee or market evidence the assistant explains. This dealership's inventory alone cannot establish market value.
 
 Read the actual reply and open **Sources used** on that message. In practice, you can also ask about carrying a stroller, a mileage cap for a long commute, or which published listings confirm AWD for winter driving. Those are customer prompts to type during the chat.
 

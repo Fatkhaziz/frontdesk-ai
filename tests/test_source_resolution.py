@@ -3,14 +3,16 @@ import copy
 import unittest
 from backend.shopping import Preferences, ShoppingQuestion, source_list, validate_answer
 from backend.ai_rejection import Rejection
-from scripts.sample_inventory import example_vehicles
 
 
 class SourceResolution(unittest.TestCase):
     def setUp(self):
-        cars=example_vehicles()
-        self.data={'listings':[{'id':'hatch','revision':1,'facts':cars[2]},
-                               {'id':'city','revision':1,'facts':cars[0]}],
+        hatch={'make':'Showcase','model':'Compact Hatch','year':2020,'price':1890000,'mileage':58000,
+               'seats':5,'mpg_combined':34,'cargo_cubic_feet':22,'availability':'available','synthetic':True}
+        city={'make':'Showcase','model':'City Hybrid','year':2022,'price':2350000,'mileage':42000,
+              'seats':5,'mpg_combined':44,'cargo_cubic_feet':15,'availability':'available','synthetic':True}
+        self.data={'listings':[{'id':'hatch','revision':1,'facts':hatch},
+                               {'id':'city','revision':1,'facts':city}],
                    'knowledge':[{'id':'fictional','question':'Are these real offers?',
                                  'answer':'Both are fictional examples.','status':'approved'}],
                    'knowledge_revision':2,'profile':None,'profile_revision':None}

@@ -107,7 +107,7 @@ class Workflow(unittest.TestCase):
   app.dependency_overrides.clear()
   public=self.client.get('/api/public/'+lid)
   self.assertEqual(public.status_code,200)
-  self.assertEqual(set(public.json()),{'facts','description','revision','shop_url'})
+  self.assertEqual(set(public.json()),{'facts','description','revision','shop_url','business_name'})
   self.assertEqual(self.client.get('/api/listings/'+lid).status_code,401)
 
  def test_provider_draft_uses_dollars_and_records_evidence(self):

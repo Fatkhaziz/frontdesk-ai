@@ -29,11 +29,23 @@ Pull the merged main branch. Stop the earlier server in its Terminal with Contro
 bash scripts/launch-showcase.sh --practice --with-second-dealership
 ```
 
-Open http://127.0.0.1:8000/ for the customer directory and http://127.0.0.1:8000/operator for operator sign-in. The flag adds Ridgeway Auto Demo with two fictional vehicles and a sample FAQ in a separate business record. The original dealership needs at least two published listings for comparison.
+Open http://127.0.0.1:8000/ for the customer directory and http://127.0.0.1:8000/operator for operator sign-in. The flag adds Ridgeway Auto with a Chevrolet Bolt EV and a Kia Telluride and a sample FAQ in a separate business record. The original dealership needs at least two published listings for comparison.
 
 The launcher applies additive migration 006, checks existing-row preservation, builds and starts the app. It makes **no inference request**. Historical usage is preserved. The shared conservative ledger limits preparation to $1.00 from the owner-declared $4.97 remaining allowance and protects at least $3.50 while preparation mode is active. An attempt count is not the provider dollar balance. Verify actual credit separately. No purchases, top-ups, counter resets or automatic paid retries occur.
 
 Rehearse by sending your first question and a follow-up in **AI chat**. Automated checks simulate Auth and Grok. Your live rehearsal verifies the actual account configuration and provider replies.
+
+### Operator accounts
+
+On the configured Mac, open **Operator sign-in → Register a new business** to create an account. Confirm the email through Supabase, sign in, then enter the new business name. The account owns only the workspace it creates. Hosted operators can enable this flow with `FRONTDESK_OPERATOR_SIGNUP=1` and configure Supabase email signup and allowed redirect URLs for the hosted address.
+
+For the **existing Ridgeway Auto workspace**, create a dedicated user in Supabase Authentication with the password you want to save, and confirm that user. After launching once with `--with-second-dealership`, link the confirmed user in a Terminal opened at the project folder:
+
+```bash
+(set -a; source .env; set +a; .venv/bin/python -m scripts.link_ridgeway_operator --email 'ridgeway.operator@example.com')
+```
+
+Use the same email you entered in Supabase. The command leaves any existing membership intact. Then sign in at `/operator` with that email and the password you set. For the offline rehearsal at port 8002, use `owner-ridgeway@example.invalid` and the rehearsal password `rehearsal`.
 
 Before the presentation, the owner can deliberately launch:
 
@@ -51,7 +63,7 @@ npm test --prefix frontend
 npm run build --prefix frontend
 ```
 
-The release has 98 backend and 13 frontend tests. The [verification workflow](https://github.com/Fatkhaziz/frontdesk-ai/actions) checks Python 3.9/3.12, a disposable PostgreSQL upgrade preserving legacy records, and rendered desktop/mobile workflows with simulated Auth/Grok. CI does not establish real sign-in, live inference quality or production readiness.
+The release has 100 backend and 13 frontend tests. The [verification workflow](https://github.com/Fatkhaziz/frontdesk-ai/actions) checks Python 3.9/3.12, a disposable PostgreSQL upgrade preserving legacy records, and rendered desktop/mobile workflows with simulated Auth/Grok. CI does not establish real sign-in, live inference quality or production readiness.
 
 The actual model call is `provider_call` in `backend/showcase_ai.py`. Newer evidence is `ai_tasks` joined to `assistant_runs`; older business-profile Q&A uses `ai_interaction_evidence`. Inquiries are separate customer work. Password hashes are managed by Supabase Auth in `auth.users.encrypted_password`; `memberships` contains business authorization, not passwords.
 

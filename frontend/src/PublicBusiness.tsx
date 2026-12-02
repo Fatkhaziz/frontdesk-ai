@@ -252,7 +252,7 @@ export default function PublicBusiness({ id, api }: { id: string; api: Api }) {
                   </label>
                   <small>
                     Share contact details voluntarily for this business to
-                    follow up. This demo sends no email or phone notification.
+                    follow up through the business’s staff inbox.
                   </small>
                   <button className="primary" disabled={busy}>
                     {busy ? "Saving…" : "Send inquiry to staff"}
