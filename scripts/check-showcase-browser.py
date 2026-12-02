@@ -18,6 +18,7 @@ os.environ.update(SUPABASE_URL='https://showcase.invalid',SUPABASE_PUBLISHABLE_K
 from tests.test_shopping import Shopping
 from backend.main import app
 from backend.shopping import Preferences, eligible
+from scripts.seed_second_dealership import BUSINESS_ID, seed
 from playwright.sync_api import sync_playwright, expect
 import uvicorn
 
@@ -25,6 +26,7 @@ import uvicorn
 def main():
     logging.disable(logging.CRITICAL)
     fixture=Shopping();fixture.setUp()
+    assert seed()
     server=uvicorn.Server(uvicorn.Config(app,host='127.0.0.1',port=8003,log_level='critical',access_log=False))
     thread=threading.Thread(target=server.run,daemon=True);thread.start()
     for _ in range(100):
@@ -41,6 +43,8 @@ def main():
             assert first_reply.wait(10), 'The browser did not show the pending message'
         if '30,000' in payload['message']:
             prefs.budget_cents=3000000
+        if '24,000' in payload['message']:
+            prefs.budget_cents=2400000;prefs.budget_kind='vehicle';prefs.min_seats=5
         # Mock boundary consumes the same explicitly labeled dollar payload as
         # xAI; convert back only for the backend's integer-cent helper here.
         inventory=[{**l,'facts':{**l['facts'],'price':round(float(l['facts']['price_usd'])*100)}} for l in payload['inventory']]
@@ -68,7 +72,7 @@ def main():
                 token=base64.urlsafe_b64encode(json.dumps({'sub':'owner-a','exp':int(time.time())+3600}).encode()).decode().rstrip('=')
                 route.fulfill(status=200,content_type='application/json',body=json.dumps({'access_token':'test.'+token+'.test','token_type':'bearer','expires_in':3600,'refresh_token':'mock','user':{'id':'owner-a','aud':'authenticated','email':'owner@example.invalid'}}))
             context.route('https://showcase.invalid/auth/v1/token**',auth)
-            page.goto('http://127.0.0.1:8003/')
+            page.goto('http://127.0.0.1:8003/operator')
             page.get_by_label('Email',exact=True).fill('owner@example.invalid');page.get_by_label('Password',exact=True).fill('mock')
             page.get_by_role('button',name='Sign in',exact=True).click()
             expect(page.get_by_role('heading',name='Your front desk')).to_be_visible()
@@ -158,8 +162,45 @@ def main():
             assert shop.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), 'Mobile page overflow'
             shop.get_by_role('button',name='Inventory',exact=True).click()
             assert shop.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), 'Mobile inventory overflow'
+            shop.get_by_role('link',name='All dealerships').click()
+            expect(shop.get_by_role('heading',name='Explore dealerships')).to_be_visible()
+            expect(shop.get_by_role('link',name='Explore Synthetic Motors a')).to_be_visible()
+            expect(shop.get_by_role('link',name='Explore Synthetic Motors b')).to_have_count(0)
+            expect(shop.get_by_role('link',name='Operator sign-in')).to_have_attribute('href','/operator')
+            assert shop.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), 'Mobile directory overflow'
+            shop.set_viewport_size({'width':1440,'height':1000})
+            shop.screenshot(path='/tmp/frontdesk-dealership-directory.png',full_page=True)
+            shop.get_by_role('link',name='Explore Ridgeway Auto Demo').click()
+            expect(shop.get_by_role('heading',name='Ridgeway Auto Demo')).to_be_visible()
+            expect(shop.get_by_text('Ridgeway City EV',exact=False).first).to_be_visible()
+            expect(shop.get_by_text('Example Commuter',exact=False)).to_have_count(0)
+            expect(shop.get_by_label('Selected vehicles')).to_have_count(0)
+            shop.get_by_label('Compare this vehicle').first.check()
+            shop.get_by_label('Compare this vehicle').nth(1).check()
+            shop.get_by_role('button',name='Compare selected (2)',exact=True).click()
+            expect(shop.get_by_text('Listed price difference: $6,600.00.',exact=False)).to_be_visible()
+            shop.get_by_role('button',name='AI chat',exact=True).click()
+            expect(shop.get_by_label('Maximum budget (USD)')).to_have_value('')
+            expect(shop.get_by_role('log')).not_to_contain_text('$30,000')
+            shop.get_by_label('Your message').fill('My vehicle budget is $24,000 and I need 5 seats.')
+            shop.get_by_role('button',name='Send to AI',exact=True).click()
+            expect(shop.get_by_role('log')).to_contain_text('$21,800.00 USD')
+            expect(shop.get_by_label('Maximum budget (USD)')).to_have_value('24000')
+            second_payload=grok.call_args.args[1]
+            assert second_payload['business_id']==BUSINESS_ID
+            assert not second_payload['history']
+            assert set(second_payload['selected_ids']).isdisjoint(fixture.ids)
+            assert all(s['listing_id'] not in fixture.ids for s in second_payload['sources'])
+            shop.get_by_role('button',name='FAQs',exact=True).click()
+            shop.get_by_text('Are these vehicles available for purchase?',exact=True).click()
+            expect(shop.get_by_text('Ridgeway Auto Demo uses fictional vehicle records for a class demonstration.',exact=True)).to_be_visible()
+            expect(shop.get_by_text('What warranty applies?',exact=True)).to_have_count(0)
+            shop.get_by_role('link',name='All dealerships').click()
+            shop.get_by_role('link',name='Explore Synthetic Motors a').click()
+            expect(shop.get_by_role('heading',name='Synthetic Motors a')).to_be_visible()
+            expect(shop.get_by_text('Ridgeway City EV',exact=False)).to_have_count(0)
             assert not errors,errors
-            print('PASS: rendered owner suggestions/publication, FAQs, inventory/comparison, pending and delivered chat turns, continued preferences, retained valid prose, staff inquiry, request log and mobile layout. Auth and provider completions were simulated.')
+            print('PASS: operator sign-in, publication, two dealerships from the customer directory, separate inventory/FAQs, comparison and personalized chat in both, fresh shopping state on navigation, staff inquiry, request log and mobile layout. Auth and provider completions were simulated.')
             browser.close()
     finally:
         first_reply.set()

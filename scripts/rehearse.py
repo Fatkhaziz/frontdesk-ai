@@ -9,10 +9,12 @@ from pathlib import Path
 import uvicorn
 from fastapi import HTTPException, Request
 from fastapi.testclient import TestClient
+from scripts.seed_second_dealership import BUSINESS_ID
 
 
 ACCOUNTS = {
     'owner-motors@example.invalid': ('motors-owner', 'rehearsal-motors', 'owner'),
+    'owner-ridgeway@example.invalid': ('ridgeway-owner', BUSINESS_ID, 'owner'),
     'owner-salon@example.invalid': ('salon-owner', 'rehearsal-salon', 'owner'),
     'owner-studio@example.invalid': ('studio-owner', 'rehearsal-studio', 'owner'),
     'staff-salon@example.invalid': ('salon-staff', 'rehearsal-salon', 'staff'),
@@ -34,6 +36,7 @@ def main():
         })
         from backend.main import app, identity
         from backend.db import connect, execute
+        from scripts.seed_second_dealership import seed
 
         with connect() as connection:
             connection.executescript(Path('migrations/001_demo.sql').read_text().split('-- Application data')[0] + 'COMMIT;')
@@ -41,6 +44,7 @@ def main():
                 connection.executescript(Path('migrations', migration).read_text().split('REVOKE')[0] + 'COMMIT;')
             for business_id, name in [('rehearsal-motors', 'Demo Motors'), ('rehearsal-salon', 'Demo Salon'), ('rehearsal-studio', 'Demo Studio')]:
                 execute(connection, 'INSERT INTO businesses VALUES(%s,%s)', (business_id, name))
+        seed()
 
         def rehearsal_identity(request: Request):
             header = request.headers.get('Authorization', '')

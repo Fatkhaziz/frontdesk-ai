@@ -2,7 +2,7 @@
 
 Updated December 1, 2026. This is the starting point for faculty and teammates. The repository is public, so these files can be read or downloaded without signing in.
 
-The current documents describe main commit [`a38131d`](https://github.com/Fatkhaziz/frontdesk-ai/commit/a38131df421c0bc0db21463a5ac22387a4efa03c). They distinguish the implemented dealership release from the complete spring scope and from real-provider acceptance that remains to be confirmed. Dated meeting minutes and original submissions are preserved as historical records.
+The main report, slides and Markdown specifications include the two-dealership update. For the latest routes and demo steps, use the [web walkthrough](showcase-release.md) alongside the December 1 Word versions of the requirements, design and practice guide. Earlier submissions and dated meeting minutes appear under historical records.
 
 ## Current documents
 

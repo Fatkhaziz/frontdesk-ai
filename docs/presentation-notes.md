@@ -106,13 +106,13 @@ Switch to the owner tab. Click Owner knowledge. During rehearsal, generate once 
 
 Proposed speaker: Fatkhaziz. Time: 210 seconds.
 
-- Select Compact Hatch and City Hybrid, then open AI chat.
+- Customer home → original dealership → compare two vehicles and ask a budget question.
 
-- “My vehicle-price budget is $25,000. I need five seats and prefer fuel economy.”
+- All dealerships → Ridgeway Auto Demo → compare City EV and Trail AWD.
 
-- Then raise the budget to $30,000; inspect preferences, trade-offs and sources.
+- Ask about a $24,000 vehicle budget and five seats. Show the new preferences and Ridgeway sources.
 
-In Listings click Open customer site; it opens a second tab. Select the two explicitly fictional vehicles with Compare this vehicle. Click Compare selected to show the table and deterministic price difference; this makes no paid call. Click AI chat and send the stated request once. Wait, then point to the visible budget and seats. Expand Sources used and identify a published vehicle field/revision. Answer its actual follow-up or explicitly raise the vehicle-price budget to $30,000 while retaining the other needs. Explain that the model interprets the request and writes the explanation; the backend rechecks eligibility and arithmetic. If asked whether a price is fair, ask that as an additional deliberate turn: the assistant can discuss known price/budget/specification trade-offs, but cannot establish market value without comparable sales and condition evidence. Do not promise a particular phrase or a specific best vehicle in advance. Keep the page open and capture an actual response screenshot privately if needed before refreshing. If a request fails, say it was not accepted and show the recorded category; do not present a screenshot of a mock as live success. The customer tabs are Inventory, Compare, AI chat and FAQs. A pending message and Thinking state appear immediately. The chat response contains the comparison snapshot. Dialogue remains in the open page memory; refreshing clears it.
+Keep the operator workspace open at `/operator`. Start the customer demo on the home page. Use the published comparison and send a budget question once at the first dealership. Return to **All dealerships**, repeat the flow at Ridgeway and point out that the new page opens with a fresh selection, budget and chat. Show the $6,600 listed price difference at Ridgeway. Explain that the backend loads published facts for the dealership in the URL and that operator access comes from the signed-in account’s membership. Verify real replies in both storefronts in rehearsal before relying on them in class.
 
 ## 10 Website: staff receive an explicit request
 

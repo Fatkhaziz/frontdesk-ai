@@ -16,6 +16,7 @@ import SystemStatus from "./SystemStatus";
 import BusinessSettings from "./BusinessSettings";
 import PublicBusiness from "./PublicBusiness";
 import PublicShop from "./PublicShop";
+import DealershipDirectory from "./DealershipDirectory";
 import KnowledgeSetup from "./KnowledgeSetup";
 import { Workspace } from "./business";
 import Icon from "./Icon";
@@ -38,6 +39,7 @@ function App() {
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [tab, setTab] = useState(new URLSearchParams(location.search).get("view") === "request-log" ? "Request log" : "Listings"),
     [editorKey, setEditorKey] = useState(0);
+  const operator = /^\/operator\/?$/.test(location.pathname);
   const lid = location.pathname.startsWith("/listing/")
     ? location.pathname.split("/")[2]
     : null;
@@ -47,10 +49,10 @@ function App() {
   const businessId = location.pathname.startsWith("/business/")
     ? location.pathname.split("/")[2]
     : null;
-  const authClient = useMemo(() => config?.supabaseUrl && config?.supabaseKey && !lid && !shopId && !businessId
+  const authClient = useMemo(() => operator && config?.supabaseUrl && config?.supabaseKey
     ? createClient(config.supabaseUrl, config.supabaseKey, { auth: {
       persistSession: false, autoRefreshToken: true, detectSessionInUrl: false,
-    }}) : null, [config?.supabaseUrl, config?.supabaseKey]);
+    }}) : null, [operator, config?.supabaseUrl, config?.supabaseKey]);
   useEffect(() => {
     if (!authClient) return;
     const { data } = authClient.auth.onAuthStateChange((_event, session) => setToken(session?.access_token || ""));
@@ -148,16 +150,16 @@ function App() {
     ? "Request log"
     : tabs.includes(tab) ? tab : "Business settings";
   return (
-    <main className={token && !shopId && !businessId && !lid ? "owner-app" : "public-app"}>
+    <main className={token && operator ? "owner-app" : "public-app"}>
       {(!token || shopId || businessId || lid) && <header>
         <a className="brand" href="/">
           <Icon name="brand" /> FrontDesk <strong>AI</strong>
         </a>
-        <span>
-          {token
-            ? workspace?.profile?.name || workspace?.name
-            : ""}
-        </span>
+        {!lid && !shopId && !businessId && (
+          <a className="button" href={operator ? "/" : "/operator"}>
+            {operator ? "Customer home" : "Operator sign-in"}
+          </a>
+        )}
       </header>}
       {config?.rehearsal && (
         <p className="notice">
@@ -165,11 +167,13 @@ function App() {
         </p>
       )}
       {shopId ? (
-        config && <PublicShop id={shopId} api={api} config={config} />
+        config && <PublicShop key={shopId} id={shopId} api={api} config={config} />
       ) : businessId ? (
         <PublicBusiness id={businessId} api={api} />
       ) : lid ? (
         config && <PublicListing id={lid} api={api} config={config} />
+      ) : !operator ? (
+        <DealershipDirectory api={api} />
       ) : !token ? (
         <div className="login-layout">
           <div>
@@ -242,7 +246,7 @@ function App() {
       ) : (
         <div className="owner-shell">
           <aside className="workspace-sidebar" aria-label="Business workspace">
-            <a className="brand side-brand" href="/"><Icon name="brand" /> FrontDesk <strong>AI</strong></a>
+            <a className="brand side-brand" href="/operator"><Icon name="brand" /> FrontDesk <strong>AI</strong></a>
             <p className="sidebar-label">Workspace</p>
           <nav aria-label="Dashboard sections">
             {tabs.map((t) => (

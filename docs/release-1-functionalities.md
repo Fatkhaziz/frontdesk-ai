@@ -4,6 +4,7 @@ Updated December 1, 2026. Fall focuses on the dealership workflow discussed with
 
 | Function | Current implementation | What the presentation should show |
 | --- | --- | --- |
+| Customer dealership directory | `/` lists dealership profiles or inventory that are published. Each card links to its own storefront. | Browse, compare and personalize at one dealership, return via **All dealerships**, and repeat at the second. |
 | Owner sign-in and business access | Supabase Auth verification, active membership and owner checks on protected operations | Sign in privately, then trace `identity` and `owner` in `backend/main.py`. Password hash location is `auth.users.encrypted_password`; membership is separate authorization. |
 | Inventory preparation | Private vehicle facts, optional Grok description generation and saved revision | Open the vehicle editor and explain which data are private. AI drafting is a separate explicit request. |
 | Review and publication | Owner review publishes an exact saved snapshot; later private edits preserve the public version | Compare saved and published revisions in `public.listings`. |
