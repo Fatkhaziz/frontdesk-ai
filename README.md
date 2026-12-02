@@ -8,7 +8,7 @@ A small-business receptionist project. Fall Release 1 demonstrates a dealership:
 
 ## Current release
 
-The customer site has Inventory, Compare, AI chat and FAQs. Each chat turn sends the buyer's current question and preferences to Grok. The backend checks the returned paragraphs against published evidence before displaying them. Owners manage knowledge and inquiries from the dashboard. Request evidence is available in the owner's **Request log**. The [live walkthrough](docs/showcase-release.md) maps each action to its code and tables.
+The customer home lists published dealerships. Each storefront has its own Inventory, Compare, AI chat and FAQs. Operators sign in at `/operator`. Each chat turn sends the buyer's current question and preferences to Grok. The backend checks the returned paragraphs against published evidence before displaying them. Owners manage knowledge and inquiries from the dashboard. Request evidence is available in the owner's **Request log**. The [live walkthrough](docs/showcase-release.md) maps each action to its code and tables.
 
 - [Complete requirements, use cases and measurable targets](docs/requirements.md)
 - [Current technical design and code/data map](docs/detailed-design.md)
@@ -26,10 +26,10 @@ The customer site has Inventory, Compare, AI chat and FAQs. Each chat turn sends
 Pull the merged main branch. Stop the earlier server in its Terminal with Control+C. Keep the existing private `.env` and certificates; never commit them. Then run:
 
 ```bash
-bash scripts/launch-showcase.sh
+bash scripts/launch-showcase.sh --practice --with-second-dealership
 ```
 
-Open http://127.0.0.1:8000/ and sign in privately. **Open customer site** in the dashboard header opens the buyer's tab. Keep the server Terminal open.
+Open http://127.0.0.1:8000/ for the customer directory and http://127.0.0.1:8000/operator for operator sign-in. The flag adds Ridgeway Auto Demo with two fictional vehicles and a sample FAQ in a separate business record. The original dealership needs at least two published listings for comparison.
 
 The launcher applies additive migration 006, checks existing-row preservation, builds and starts the app. It makes **no inference request**. Historical usage is preserved. The shared conservative ledger limits preparation to $1.00 from the owner-declared $4.97 remaining allowance and protects at least $3.50 while preparation mode is active. An attempt count is not the provider dollar balance. Verify actual credit separately. No purchases, top-ups, counter resets or automatic paid retries occur.
 
@@ -51,7 +51,7 @@ npm test --prefix frontend
 npm run build --prefix frontend
 ```
 
-The release has 97 backend and 13 frontend tests. The [verification workflow](https://github.com/Fatkhaziz/frontdesk-ai/actions) checks Python 3.9/3.12, a disposable PostgreSQL upgrade preserving legacy records, and rendered desktop/mobile workflows with simulated Auth/Grok. CI does not establish real sign-in, live inference quality or production readiness.
+The release has 98 backend and 13 frontend tests. The [verification workflow](https://github.com/Fatkhaziz/frontdesk-ai/actions) checks Python 3.9/3.12, a disposable PostgreSQL upgrade preserving legacy records, and rendered desktop/mobile workflows with simulated Auth/Grok. CI does not establish real sign-in, live inference quality or production readiness.
 
 The actual model call is `provider_call` in `backend/showcase_ai.py`. Newer evidence is `ai_tasks` joined to `assistant_runs`; older business-profile Q&A uses `ai_interaction_evidence`. Inquiries are separate customer work. Password hashes are managed by Supabase Auth in `auth.users.encrypted_password`; `memberships` contains business authorization, not passwords.
 

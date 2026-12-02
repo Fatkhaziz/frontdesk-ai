@@ -18,13 +18,17 @@ with sync_playwright() as playwright:
     page.on('pageerror', lambda error: errors.append(str(error)))
 
     def login(email):
-        page.goto(BASE + '/')
+        page.goto(BASE + '/operator')
         page.get_by_label('Email', exact=True).fill(email)
         page.get_by_label('Password', exact=True).fill('rehearsal')
         page.get_by_role('button', name='Sign in', exact=True).click()
         expect(page.get_by_role('navigation', name='Dashboard sections')).to_be_visible()
         expect(page.get_by_role('button', name='Business settings', exact=True)).to_be_visible()
 
+    login('owner-ridgeway@example.invalid')
+    expect(page.get_by_role('button', name='Ridgeway City EV', exact=False)).to_be_visible()
+    expect(page.get_by_role('button', name='Toyota Camry', exact=False)).to_have_count(0)
+    expect(page.get_by_role('link', name='Open customer site')).to_have_attribute('href', '/shop/frontdesk-demo-ridgeway')
     login('owner-motors@example.invalid')
     page.get_by_role('button', name='Business settings', exact=True).click()
     expect(page.get_by_label('Business name', exact=True)).to_have_value('Demo Motors')

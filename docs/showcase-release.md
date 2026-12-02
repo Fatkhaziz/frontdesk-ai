@@ -1,6 +1,6 @@
 # FrontDesk AI live walkthrough and code reference
 
-The fall demonstration uses the dealership workspace. The buyer compares published vehicles and talks to Grok in the storefront. The owner prepares answers before they are published. Keep these notes beside the browser.
+The fall demonstration uses two dealerships in the customer directory and a separate operator workspace. The buyer compares published vehicles and talks to Grok in the storefront. The owner prepares answers before they are published. Keep these notes beside the browser.
 
 ## Open the live website
 
@@ -9,11 +9,17 @@ The fall demonstration uses the dealership workspace. The buyer compares publish
 
    ```bash
    cd "$HOME/Desktop/Gannon/7th semester/Senior Design/frontdesk-ai"
-   bash scripts/launch-showcase.sh
+   bash scripts/launch-showcase.sh --practice --with-second-dealership
    ```
 
-3. Leave Terminal open. Open [the dashboard](http://127.0.0.1:8000/) and sign in. Click **Open customer site** to open the buyer's tab. Keep the owner tab open for knowledge and inquiries.
+3. Open the [customer home](http://127.0.0.1:8000/) and [operator sign-in](http://127.0.0.1:8000/operator) in separate tabs. Use the existing operator account for the original dealership. The setup flag adds Ridgeway Auto Demo and keeps existing records. A real account for Ridgeway would need its own active business membership.
 4. Before sharing your screen, sign in to Supabase and open the [repository](https://github.com/Fatkhaziz/frontdesk-ai) in a third tab. The only AI calls in the walkthrough below are the actions you click. The standard launch builds and serves the website without calling Grok. In **Request log → Service and usage details** you can check the practice allowance.
+
+## Show both dealerships
+
+1. Choose the original dealership on the customer home and compare two published vehicles. In **AI chat**, send a budget and seating request. Look for the updated preferences and cited listings.
+2. Click **All dealerships** and open **Ridgeway Auto Demo**. Select City EV and Trail AWD. The listed price difference is $6,600. In **AI chat**, send “My vehicle budget is $24,000 and I need five seats.” Check the new preferences and the sources from Ridgeway. The old selection and conversation should be gone.
+3. On the operator tab, explain that sign-in selects the business from its active membership. The storefront URL determines the scope of public shopping requests. Only the chosen business's published listings and knowledge enter a chat request.
 
 ## 1. Start with the owner
 

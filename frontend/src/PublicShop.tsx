@@ -270,6 +270,7 @@ export default function PublicShop({
   const chosen = data.listings.filter((l) => selected.includes(l.id));
   return (
     <div className="shop" data-view={tab}>
+      <a className="back-to-dealerships" href="/">← All dealerships</a>
       <div className="shop-heading">
         <h1>{data.name}</h1>
         {tab !== "AI chat" && <button className="primary" onClick={() => setTab("AI chat")}>Ask AI</button>}

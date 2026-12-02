@@ -14,21 +14,21 @@ Checked against the authenticated CIS 457 Blackboard course on December 1, 2026.
 
 | Required theme | Report location |
 | --- | --- |
-| Introduction, vision, problems, impacts and current workarounds | Sections 1 and 1.1–1.2 |
-| Actual stakeholders and elicitation | Section 2, with named recorded stakeholder and faculty feedback |
-| Empathy map, persona, pains and implications | Section 2.1 and the separate empathy artifact |
-| Complete final scope and functional requirements | Section 3, FR-01–FR-26 |
-| Brief use cases and complex fully developed use cases | Sections 3.8–3.11, including UC-19/UC-20 additions |
-| Measurable usability, efficiency and security/privacy targets | Section 3.7 and clarified fall targets |
-| Standards, frameworks, URLs, application and constraints | Section 4 and references |
-| Architecture, context, DFD and data model | Section 5, figures 1–5 and schema table |
-| UI flow and chosen technology justifications | Section 6 and figure 6 |
-| Threat-model diagram, STRIDE, CIA impact and mitigations | Section 7 and figure 7 |
-| Alternative designs | Section 8 |
-| Implemented services and evidence | Section 3.12, Section 9 and Current release implementation |
-| Completion releases and responsibilities | Sections 9–10 |
-| Applied principles and previous coursework | Section 10 |
-| GitHub and development practices | Sections 9 and 9.1 |
+| Introduction, vision, problems, impacts and current workarounds | Sections 1–2 and 4 |
+| Actual stakeholders and elicitation | Section 5 |
+| Empathy map, persona, pains and implications | Section 3 and the separate empathy artifact |
+| Complete final scope and functional requirements | Sections 6–7 |
+| Brief use cases and complex fully developed use cases | Sections 8–9, including UC-19 and UC-20 |
+| Measurable usability, efficiency and security/privacy targets | Section 10 |
+| Standards, frameworks, URLs, application and constraints | Sections 11 and 24 |
+| Architecture, context, data flow and data model | Sections 12–15 |
+| UI flow and technology choices | Sections 16–17 |
+| Threat model, STRIDE, CIA impact and mitigations | Section 18 |
+| Alternative designs | Section 19 |
+| Implemented services and evidence | Section 20 |
+| Completion releases and responsibilities | Section 21 |
+| Applied principles and prior coursework | Section 22 |
+| GitHub and development practices | Section 23 |
 
 The requirement for complex-use-case work by each individual member cannot be satisfied by assigning authorship after the fact. The report records the known joint design work and proposed review responsibilities. Each member should supply any missing actual artifact or substantive review before final submission.
 
@@ -49,6 +49,6 @@ The requirement for complex-use-case work by each individual member cannot be sa
 
 ## Verification boundary
 
-The current code baseline is [main a38131d](https://github.com/Fatkhaziz/frontdesk-ai/commit/a38131df421c0bc0db21463a5ac22387a4efa03c). [CI run 45940859405](https://github.com/Fatkhaziz/frontdesk-ai/actions/runs/45940859405) passed 97 backend and 13 frontend tests, production build, isolated PostgreSQL upgrades and three rendered browser workflows. Those application checks simulate Auth and Grok.
+The earlier single-storefront verification baseline is [main a38131d](https://github.com/Fatkhaziz/frontdesk-ai/commit/a38131df421c0bc0db21463a5ac22387a4efa03c). [CI run 45940859405](https://github.com/Fatkhaziz/frontdesk-ai/actions/runs/45940859405) passed 97 backend and 13 frontend tests, production build, isolated PostgreSQL upgrades and three rendered browser workflows. Those application checks simulate Auth and Grok.
 
 Earlier real owner-question and provider completions exist in the supplied evidence. Later shopping requests were rejected by application validation. This document update does not execute or certify a new real conversation. The latest first turn and follow-up must be checked in the configured Mac environment before presenting that version as live verified.

@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory() as tmp:
             def login():
                 page.get_by_label('Email',exact=True).fill('owner@example.invalid');page.get_by_label('Password',exact=True).fill('mock-only');page.get_by_role('button',name='Sign in',exact=True).click()
                 expect(page.get_by_role('heading',name='Your front desk')).to_be_visible()
-            page.goto('http://127.0.0.1:8001/');login()
+            page.goto('http://127.0.0.1:8001/operator');login()
             expect(page.get_by_role('button',name='Listings',exact=True)).to_have_attribute('aria-current','page')
             expect(page.get_by_label('Price (USD)',exact=True)).to_have_value('23500')
             selected=context.request.get('http://127.0.0.1:8001/api/listings',headers=headers).json()

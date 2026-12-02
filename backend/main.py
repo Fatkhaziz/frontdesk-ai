@@ -329,6 +329,7 @@ def ai_evidence(m=Depends(owner)):
 assets=Path(__file__).resolve().parent.parent/'frontend/dist'
 if (assets/'assets').exists(): app.mount('/assets',StaticFiles(directory=assets/'assets'),name='assets')
 @app.get('/')
+@app.get('/operator')
 @app.get('/listing/{lid}')
 @app.get('/business/{lid}')
 @app.get('/shop/{lid}')

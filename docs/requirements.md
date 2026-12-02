@@ -20,6 +20,12 @@ The final system supports a dealership, a salon and a photography studio through
 
 The November dealership demo is evidence for a subset of the fall workflow. Dates in this specification identify targets and source records. Acceptance targets describe tests to perform and do not claim completed implementation or passed tests. The remaining final-system work stays on the project roadmap.
 
+### Faculty follow-up for the fall showcase
+
+The public home shall list published dealerships and open the selected dealership’s storefront. Each storefront shall provide inventory, comparison, preference-based shopping, AI chat and FAQs from that business. The customer shall be able to return to the directory and open another dealership with a fresh selection, preferences and conversation. Operators shall use a separate sign-in and workspace scoped to their membership.
+
+Acceptance extends FR-14, FR-26 and UC-20. Start at the public home, compare two published vehicles and ask a preference question at the first dealership. Repeat at the second using different inventory, then verify the sources and compare totals belong to the selected business. Verify that operator records remain scoped to the operator account.
+
 ### Shared functions and domain rules
 
 | Shared platform function | Dealership rules | Salon rules | Photography studio rules |

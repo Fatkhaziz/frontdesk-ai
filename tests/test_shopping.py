@@ -97,6 +97,23 @@ class Shopping(unittest.TestCase):
         self.client.post('/api/listings/'+self.ids[1]+'/unpublish')
         self.assertEqual(self.client.post('/api/shop/a/compare',json={'listing_ids':self.ids}).status_code,404)
 
+    def test_public_directory_only_returns_published_dealership_details(self):
+        from scripts.seed_second_dealership import BUSINESS_ID, seed
+        self.assertTrue(seed())
+        self.assertFalse(seed())
+        with connect() as c:
+            execute(c, 'INSERT INTO businesses VALUES(%s,%s)', ('salon', 'Salon'))
+            execute(c, 'INSERT INTO business_profiles VALUES(%s,1,%s,%s,1,%s)',
+                    ('salon', '{}', json.dumps({'domain':'salon','name':'Salon'}), 'owner-salon'))
+            execute(c, 'INSERT INTO business_profiles VALUES(%s,1,%s,NULL,NULL,NULL)',
+                    ('b', json.dumps({'domain':'dealership','name':'PRIVATE-DRAFT'})))
+        result = self.client.get('/api/shop')
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual({d['id']: d['listing_count'] for d in result.json()}, {'a':2, BUSINESS_ID:2})
+        self.assertNotIn('PRIVATE-DRAFT', result.text)
+        self.assertEqual(self.client.get('/api/listings').status_code, 200)
+        self.assertEqual({l['id'] for l in self.client.get('/api/listings').json()}, set(self.ids))
+
     def test_owner_knowledge_revision_approval_and_private_isolation(self):
         card={'id':'warranty','question':'What warranty is provided?','answer':'Contact staff for the written warranty terms.','status':'approved','source_note':'Owner-reviewed policy','reason':''}
         self.assertEqual(self.client.put('/api/dealer/knowledge',json={'expected_revision':0,'cards':[card]}).status_code,200)

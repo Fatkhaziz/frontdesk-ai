@@ -127,11 +127,12 @@ def catalog(business_id):
             raise HTTPException(422, 'This release supports up to 100 published vehicles per business.')
         knowledge = execute(c, 'SELECT published,published_revision FROM dealer_knowledge WHERE business_id=%s', (business_id,)).fetchone()
         profile = execute(c, 'SELECT published,published_revision FROM business_profiles WHERE business_id=%s', (business_id,)).fetchone()
-    return {'business_id': business_id, 'name': business['name'],
+    published_profile = json.loads(profile['published']) if profile and profile['published'] else None
+    return {'business_id': business_id, 'name': (published_profile or {}).get('name') or business['name'],
             'listings': [{'id': r['id'], 'revision': r['published_revision'], **json.loads(r['published'])} for r in rows],
             'knowledge': public_knowledge(json.loads(knowledge['published'])) if knowledge and knowledge['published'] else [],
             'knowledge_revision': knowledge['published_revision'] if knowledge and knowledge['published'] else None,
-            'profile': json.loads(profile['published']) if profile and profile['published'] else None,
+            'profile': published_profile,
             'profile_revision': profile['published_revision'] if profile and profile['published'] else None}
 
 
@@ -441,6 +442,33 @@ def comparison_result(data, cars, preferences):
 
 def create_router(identity, owner):
     router = APIRouter()
+
+    @router.get('/api/shop')
+    def public_dealerships():
+        with connect() as c:
+            rows = execute(c, '''
+                SELECT b.id, b.name, p.published,
+                       (SELECT COUNT(*) FROM listings l
+                        WHERE l.business_id=b.id AND l.published IS NOT NULL) AS listing_count
+                FROM businesses b
+                LEFT JOIN business_profiles p ON p.business_id=b.id
+                WHERE p.published IS NOT NULL OR EXISTS (
+                    SELECT 1 FROM listings l
+                    WHERE l.business_id=b.id AND l.published IS NOT NULL
+                )
+            ''').fetchall()
+        dealers = []
+        for row in rows:
+            profile = json.loads(row['published']) if row['published'] else {}
+            if profile.get('domain', 'dealership') != 'dealership':
+                continue
+            dealers.append({
+                'id': row['id'],
+                'name': profile.get('name') or row['name'],
+                'about': profile.get('about', ''),
+                'listing_count': row['listing_count'],
+            })
+        return sorted(dealers, key=lambda dealer: (dealer['name'].casefold(), dealer['id']))
 
     @router.get('/api/shop/{business_id}')
     def public_inventory(business_id: str):

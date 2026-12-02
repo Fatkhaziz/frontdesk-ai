@@ -14,6 +14,12 @@ The architecture retains React and TypeScript, a modular Python FastAPI backend,
 
 The final hosted website runs on a hosted service such as Render. The local Mac remains a development and demo environment. No local language model is required. Provider availability, selected model and costs are checked during integration. The existing authorized xAI budget remains $5.
 
+### Two-dealership customer navigation
+
+`/` serves the public directory. `GET /api/shop` returns the business ID, published display name or business name, published description if present, and published listing count. It selects dealerships with a published profile or published inventory. `/shop/{business_id}` serves the individual storefront. Navigation loads a new storefront and resets the in-memory selections, preferences and chat. `/operator` serves the protected workspace entry point, with business scope derived from the signed-in member.
+
+Comparison and AI continue to use the existing business-scoped endpoints and published snapshots. A fictional second business is provisioned by an explicit seed command using the existing `businesses`, `listings` and `dealer_knowledge` tables. No schema change is required.
+
 ## 2 Components and trust boundaries
 
 | Component | Responsibility | Boundary |
