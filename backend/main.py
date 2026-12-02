@@ -48,7 +48,7 @@ async def trace(request: Request, next_handler):
     return response
 
 
-def verified_subject(request: Request):
+def verified_auth_user(request: Request):
     token = request.headers.get('authorization','')
     if not token.startswith('Bearer '):
         raise HTTPException(401, 'Sign in required')
@@ -63,7 +63,11 @@ def verified_subject(request: Request):
     user = r.json()
     if not user.get('email_confirmed_at'):
         raise HTTPException(403, 'Verify your email')
-    return user['id']
+    return user
+
+
+def verified_subject(request: Request):
+    return verified_auth_user(request)['id']
 
 
 def identity(request: Request):
@@ -100,19 +104,55 @@ class NewWorkspace(Strict):
         return name.strip() if isinstance(name, str) else name
 
 
-@app.post('/api/operator/business', status_code=201)
-def create_workspace(body: NewWorkspace, subject=Depends(verified_subject)):
+def require_operator_signup():
     if os.getenv('FRONTDESK_OPERATOR_SIGNUP') != '1':
         raise HTTPException(403, 'Operator registration is unavailable.')
+
+
+def provision_workspace(subject: str, name: str):
     business_id = str(uuid.uuid4())
     with connect() as c:
-        execute(c, 'INSERT INTO businesses(id,name) VALUES(%s,%s)', (business_id, body.name))
+        execute(c, 'INSERT INTO businesses(id,name) VALUES(%s,%s)', (business_id, name))
         created = execute(c, '''INSERT INTO memberships(subject,business_id,role,active)
             VALUES(%s,%s,'owner',TRUE) ON CONFLICT(subject) DO NOTHING RETURNING subject''',
             (subject, business_id)).fetchone()
         if not created:
             raise HTTPException(409, 'This account already has a business membership.')
-    return {'id': business_id}
+    return business_id
+
+
+@app.post('/api/operator/business', status_code=201, dependencies=[Depends(require_operator_signup)])
+def create_workspace(body: NewWorkspace, subject=Depends(verified_subject)):
+    return {'id': provision_workspace(subject, body.name)}
+
+
+@app.post('/api/operator/onboarding', dependencies=[Depends(require_operator_signup)])
+def onboard_operator(user=Depends(verified_auth_user)):
+    subject = user['id']
+
+    def existing_workspace():
+        with connect() as c:
+            member = execute(c, 'SELECT business_id,active FROM memberships WHERE subject=%s', (subject,)).fetchone()
+        if member and not member['active']:
+            raise HTTPException(403, 'Your business membership is inactive.')
+        return member['business_id'] if member else None
+
+    existing = existing_workspace()
+    if existing:
+        return {'id': existing}
+    # User metadata supplies a display name only. Ownership always comes from
+    # the verified subject and a new, server-generated business ID.
+    metadata = user.get('user_metadata')
+    name = metadata.get('frontdesk_business_name') if isinstance(metadata, dict) else None
+    if not isinstance(name, str) or not 1 <= len(name.strip()) <= 120:
+        return {'id': None}
+    try:
+        return {'id': provision_workspace(subject, name.strip())}
+    except HTTPException as exc:
+        if exc.status_code != 409:
+            raise
+        # A parallel sign-in or administrator link won. Reuse its membership.
+        return {'id': existing_workspace()}
 
 class Facts(Strict):
     make: str = Field(min_length=1,max_length=80)

@@ -122,21 +122,26 @@ function App() {
     return cs as Car[];
   }
   async function openWorkspace() {
+    let cs: Car[];
     try {
-      const cs = await load();
-      const published = cs.filter((c) => c.published_revision !== null);
-      const initial = published.length ? published : cs;
-      setListingFilter(published.length ? "published" : "draft");
-      select(initial.find((c) => c.id === sessionStorage.getItem("frontdesk-selected-listing")) ||
-        defaultCar(initial) || null);
-      setNeedsWorkspace(false);
+      cs = await load();
     } catch (err) {
-      if ((err as { workspaceRequired?: boolean }).workspaceRequired && config?.operatorSignupEnabled) {
+      if (!(err as { workspaceRequired?: boolean }).workspaceRequired || !config?.operatorSignupEnabled)
+        throw err;
+      const { id } = await api("/operator/onboarding", "POST");
+      if (!id) {
         setNeedsWorkspace(true);
         return;
       }
-      throw err;
+      cs = await load();
+      setTab("Business settings");
     }
+    const published = cs.filter((c) => c.published_revision !== null);
+    const initial = published.length ? published : cs;
+    setListingFilter(published.length ? "published" : "draft");
+    select(initial.find((c) => c.id === sessionStorage.getItem("frontdesk-selected-listing")) ||
+      defaultCar(initial) || null);
+    setNeedsWorkspace(false);
   }
   useEffect(() => {
     api("/config")
@@ -146,8 +151,8 @@ function App() {
       );
   }, []);
   useEffect(() => {
-    if (token) void run(openWorkspace);
-  }, [!!token]);
+    if (token && !busy && !workspace && !needsWorkspace && !message) void run(openWorkspace);
+  }, [token, busy, workspace, needsWorkspace, message]);
   const salon = workspace?.profile && workspace.profile.domain !== "dealership";
   const tabs = [
     ...(!salon ? ["Listings"] : []),
@@ -200,8 +205,8 @@ function App() {
             </p>
           </div>
           <section>
-            <h2>{register ? "Create an operator account" : "Welcome back"}</h2>
-            <p>{register ? "Confirm your email, then sign in to set up your business." : "Sign in with your business account."}</p>
+            <h2>{register ? "Register your business" : "Welcome back"}</h2>
+            <p>{register ? "Confirm your email, then sign in to open your workspace." : "Sign in with your business account."}</p>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -210,11 +215,17 @@ function App() {
                     throw Error("Please wait for the service to connect.");
                   if (!authClient) throw Error("Sign-in configuration is unavailable.");
                   if (register) {
+                    const name = businessName.trim();
+                    if (!name) throw Error("Enter your business name.");
                     const { data, error } = await authClient.auth.signUp({
                       email: email.trim(), password,
-                      options: { emailRedirectTo: window.location.origin + "/operator" },
+                      options: {
+                        emailRedirectTo: window.location.origin + "/operator",
+                        data: { frontdesk_business_name: name },
+                      },
                     });
                     if (error) throw Error(error.message);
+                    setBusinessName("");
                     setPassword("");
                     setRegister(false);
                     if (data.session) {
@@ -237,6 +248,11 @@ function App() {
                 });
               }}
             >
+              {register && <label>
+                Business name
+                <input required maxLength={120} autoComplete="organization" value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)} />
+              </label>}
               <label>
                 Email
                 <input
@@ -291,6 +307,8 @@ function App() {
             </form>
           </> : !message && <p role="status">Loading your workspace…</p>}
           {message && <p role="alert">{message}</p>}
+          {!needsWorkspace && message && <button className="primary" disabled={busy}
+            onClick={() => void run(openWorkspace)}>Retry loading workspace</button>}
           <button className="text-button" disabled={busy} onClick={() => {
             void authClient?.auth.signOut();
             setToken("");

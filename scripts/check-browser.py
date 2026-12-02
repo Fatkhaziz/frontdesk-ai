@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 os.environ.update(TESTING='1', QUESTION_MODE='ai', DRAFT_AI_ENABLED='1', XAI_API_KEY='mock-only', XAI_MODEL='mock-only', SUPABASE_URL='https://demo.invalid', SUPABASE_PUBLISHABLE_KEY='sb_publishable_mock', FRONTDESK_OPERATOR_SIGNUP='1')
 from fastapi import Request, HTTPException
-from backend.main import app, identity, verified_subject
+from backend.main import app, identity, verified_auth_user
 from backend.db import connect, execute
 from fastapi.testclient import TestClient
 from playwright.sync_api import sync_playwright, expect
@@ -33,6 +33,7 @@ with tempfile.TemporaryDirectory() as tmp:
             c.executescript(migration.read_text().split('-- Application data')[0].split('REVOKE')[0]+'COMMIT;')
         execute(c,'INSERT INTO businesses VALUES(%s,%s)',('browser','Demo Motors'))
     registration_token = token_for('new-owner')
+    signup_metadata = {}
     def test_identity(request: Request):
         authorization = request.headers.get('authorization','')
         if not authorization.startswith('Bearer '):
@@ -45,7 +46,7 @@ with tempfile.TemporaryDirectory() as tmp:
             return dict(member)
         return {'business_id':'browser','role':'owner','subject':'browser-owner'}
     app.dependency_overrides[identity]=test_identity
-    app.dependency_overrides[verified_subject]=lambda: 'new-owner'
+    app.dependency_overrides[verified_auth_user]=lambda: {'id':'new-owner','user_metadata':signup_metadata}
     api=TestClient(app)
     headers={'Authorization':'Bearer browser-test'}
     facts={'make':'Toyota','model':'Camry','year':2022,'price':2350000,'mileage':42000,'availability':'available'}
@@ -126,21 +127,23 @@ with tempfile.TemporaryDirectory() as tmp:
             page.set_viewport_size({'width':390,'height':844});expect(page.get_by_role('button',name='+ New listing')).to_be_visible()
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
             signup = context.new_page()
-            context.route('https://demo.invalid/auth/v1/signup**',lambda route: route.fulfill(
-                status=200,content_type='application/json',
-                body=json.dumps({'id':'new-owner','aud':'authenticated','email':'new-owner@example.invalid'})))
+            signup.on('pageerror',lambda e:errors.append(type(e).__name__))
+            def signup_route(route):
+                signup_metadata.update(route.request.post_data_json['data'])
+                route.fulfill(status=200,content_type='application/json',
+                    body=json.dumps({'id':'new-owner','aud':'authenticated','email':'new-owner@example.invalid'}))
+            context.route('https://demo.invalid/auth/v1/signup**',signup_route)
             signup.goto('http://127.0.0.1:8001/operator')
             signup.get_by_role('button',name='Register a new business').click()
+            signup.get_by_label('Business name',exact=True).fill('North Harbor Auto')
             signup.get_by_label('Email',exact=True).fill('new-owner@example.invalid')
             signup.get_by_label('Password',exact=True).fill('mock-only')
             signup.get_by_role('button',name='Create account').click()
             expect(signup.get_by_role('alert')).to_contain_text('Check your email')
             signup.get_by_label('Password',exact=True).fill('mock-only')
             signup.get_by_role('button',name='Sign in',exact=True).click()
-            expect(signup.get_by_role('heading',name='Set up your business')).to_be_visible()
-            signup.get_by_label('Business name').fill('North Harbor Auto')
-            signup.get_by_role('button',name='Create workspace').click()
             expect(signup.get_by_label('Business name',exact=True)).to_have_value('North Harbor Auto')
+            expect(signup.get_by_role('heading',name='Set up your business')).to_have_count(0)
             expect(signup.get_by_role('button',name='BMW M2',exact=False)).to_have_count(0)
             assert not errors,errors
             print('Browser PASS: mocked registration and sign-in, workspace creation, published-first listings, dollar entry, friendly validation, private snapshot isolation, refresh/re-login, mocked Grok/edit/save/approve/publish, public chat/handoff, inbox/status, delete cancel/confirm/cleanup, mobile widths; zero runtime errors. No real data or paid AI used.')
