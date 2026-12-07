@@ -13,7 +13,7 @@ Submit a file copy of the presentation by December 11, 2026 at 11:59 p.m. Easter
 | 16:45–20:00 | 17–20 | Spring plan, accountability and closing. |
 | 20:00–25:00 | 21–24 if needed | Q&A. Open the separate signup rehearsal if faculty ask for a fresh business. |
 
-Before class, sign in privately and run the live [walkthrough](showcase-release.md). Keep tabs open for the slides, owner workspace, customer directory, Supabase evidence and Grok call source. Leave the signup rehearsal running on port 8002. If Grok rejects a turn during class, show the Request log and continue with comparison and staff handoff. Use a screenshot labeled with its rehearsal date only if you captured a real successful run beforehand.
+Before class, sign in privately and run the live [walkthrough](showcase-release.md). Keep tabs open for the slides, owner workspace, customer directory, Supabase evidence, Grok call source and the [GitHub Issues page](https://github.com/Fatkhaziz/frontdesk-ai/issues). Leave the signup rehearsal running on port 8002. If Grok rejects a turn during class, show the Request log and continue with comparison and staff handoff. Use a screenshot labeled with its rehearsal date only if you captured a real successful run beforehand.
 
 ## 1 FrontDesk AI — Fall Release 1
 
@@ -334,3 +334,17 @@ Proposed speaker: Q&A. Time: 0 seconds.
 - ACM 2018; IEEE June 2020; Jim Buchanan, Gannon, November 17, 2026.
 
 Full URLs and access dates are in the report and individual submission. The sources explain external technologies and frameworks. Implementation evidence comes from the repository and actual test/request records, not from a provider’s marketing page. Formal compliance or production readiness is not claimed.
+
+## Q&A cue: how we track work
+
+Proposed speaker: Al Baraa. Time: 0 seconds unless asked.
+
+- Open work: [GitHub Issues](https://github.com/Fatkhaziz/frontdesk-ai/issues).
+
+- [#24](https://github.com/Fatkhaziz/frontdesk-ai/issues/24) tracks the live AI shopping rehearsal at both dealerships before December 8.
+
+- [#25](https://github.com/Fatkhaziz/frontdesk-ai/issues/25) tracks confirmation emails for external operator signup as follow-up work.
+
+- Merged [PR #22](https://github.com/Fatkhaziz/frontdesk-ai/pull/22) and its [passing verification run](https://github.com/Fatkhaziz/frontdesk-ai/actions/runs/46985141129) show how a change is tested before merge.
+
+Say: We track open work as GitHub Issues and land changes through pull requests. Every pull request runs the Fall Release 1 verification workflow before it merges. Issue #24 is our live rehearsal check, and #25 is follow-up work: external signup needs a custom email sender before confirmation emails go out. If #24 is closed by class time, say when the rehearsal passed instead.
