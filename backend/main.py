@@ -1,3 +1,5 @@
+import base64
+import binascii
 import json
 import logging
 import os
@@ -171,11 +173,28 @@ class Facts(Strict):
     mpg_combined: Optional[float] = Field(default=None,gt=0,le=150)
     mpge_combined: Optional[float] = Field(default=None,gt=0,le=250)
     photo_url: Optional[str] = Field(default=None, max_length=2000)
+    uploaded_photo: Optional[str] = Field(default=None, max_length=350000)
     catalog_photo: Optional[CatalogPhoto] = None
     epa_vehicle_id: Optional[int] = Field(default=None,gt=0)
     cargo_cubic_feet: Optional[float] = Field(default=None,gt=0,le=500)
     features: list[str] = Field(default_factory=list,max_length=20)
     synthetic: bool = False
+
+    @field_validator('uploaded_photo')
+    @classmethod
+    def uploaded_image(cls, value):
+        if value is None:
+            return value
+        prefix = 'data:image/jpeg;base64,'
+        if not value.startswith(prefix):
+            raise ValueError('Upload a JPEG image through the photo picker.')
+        try:
+            image = base64.b64decode(value[len(prefix):], validate=True)
+        except (ValueError, binascii.Error):
+            raise ValueError('The uploaded photo is invalid.') from None
+        if not image.startswith(b'\xff\xd8\xff') or not image.endswith(b'\xff\xd9'):
+            raise ValueError('The uploaded photo is invalid.')
+        return value
 
     @field_validator('photo_url')
     @classmethod

@@ -28,6 +28,7 @@ export default function VehiclePhoto({ facts }: { facts: Facts }) {
   const bundled = bundledPhoto(facts);
   const photos = [facts.catalog_photo, bundled].filter((photo): photo is CatalogPhoto => !!photo);
   const choices: { source: string; credit?: CatalogPhoto }[] = [];
+  if (facts.uploaded_photo?.startsWith("data:image/jpeg;base64,")) choices.push({ source: facts.uploaded_photo });
   if (facts.photo_url?.startsWith("https://")) choices.push({ source: facts.photo_url });
   for (const photo of photos) {
     choices.push({ source: photo.image_url, credit: photo });
@@ -47,7 +48,7 @@ export default function VehiclePhoto({ facts }: { facts: Facts }) {
     {credit && <details className="photo-details">
       <summary aria-label="Photo details" title="Photo details">i</summary>
       <div className="photo-credit">
-        <p>Model photo. Color and trim may vary.</p>
+        <p>Catalog photo. Appearance may vary.</p>
         <a href={credit.source_url} target="_blank" rel="noreferrer">{credit.author || "Wikimedia Commons"}</a>
         {" · "}{credit.license_url ? <a href={credit.license_url} target="_blank" rel="noreferrer">{credit.license}</a> : credit.license}
         {bundled?.image_url === source && <small>Resized and converted to WebP.</small>}

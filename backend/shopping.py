@@ -195,7 +195,7 @@ def source_list(data, prefs=None, *, include_comparisons=True):
         f = l['facts']
         title = f"{f['year']} {f['make']} {f['model']}"
         for field, value in f.items():
-            if field in ('epa_vehicle_id', 'photo_url', 'catalog_photo') or value is None or value == []:
+            if field in ('epa_vehicle_id', 'photo_url', 'uploaded_photo', 'catalog_photo') or value is None or value == []:
                 continue
             text = f'{title} — {field}: ' + (f"${value / 100:,.2f} USD vehicle price; taxes/fees not established" if field == 'price' else json.dumps(value, ensure_ascii=False))
             units = {'mileage': ' miles', 'seats': ' seats', 'mpg_combined': ' combined MPG', 'mpge_combined': ' combined MPGe', 'cargo_cubic_feet': ' cubic feet'}
@@ -596,7 +596,7 @@ def create_router(identity, owner):
         # Broad discovery needs individual facts. Pairwise calculations are
         # useful once the buyer selects vehicles, and otherwise grow quadratically.
         sources = source_list(context, include_comparisons=bool(selected))
-        provider_inventory = [{**l, 'facts': {**{k: v for k, v in l['facts'].items() if k not in ('price', 'photo_url', 'catalog_photo', 'epa_vehicle_id')},
+        provider_inventory = [{**l, 'facts': {**{k: v for k, v in l['facts'].items() if k not in ('price', 'photo_url', 'uploaded_photo', 'catalog_photo', 'epa_vehicle_id')},
                                                'price_usd': f"{l['facts']['price'] / 100:.2f}"}} for l in context['listings']]
         payload = {'business_id': business_id, 'business_name': data['name'], 'message': body.message,
                    'history': [h.model_dump() for h in body.history], 'preferences': body.preferences.model_dump(),
@@ -660,7 +660,7 @@ def create_router(identity, owner):
                     raise Rejection('shape', 'question_length', 'questions')
             return result
         return run_ai(business, 'knowledge_suggestions', request.state.request_id, sources, prompt,
-                      {'business_type': 'dealership', 'business_name': data['name'], 'inventory': [{**car, 'facts': {k: v for k, v in car['facts'].items() if k not in ('photo_url', 'catalog_photo')}} for car in data['listings']], 'published_profile': data['profile'], 'existing_questions': [c['question'] for c in data['knowledge']]},
+                      {'business_type': 'dealership', 'business_name': data['name'], 'inventory': [{**car, 'facts': {k: v for k, v in car['facts'].items() if k not in ('photo_url', 'uploaded_photo', 'catalog_photo')}} for car in data['listings']], 'published_profile': data['profile'], 'existing_questions': [c['question'] for c in data['knowledge']]},
                       validate, lambda: catalog(business) == data and knowledge_state(business) == state)
 
     @router.post('/api/shop/{business_id}/inquiries', status_code=201)

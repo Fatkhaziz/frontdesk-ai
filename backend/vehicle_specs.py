@@ -61,7 +61,7 @@ def lookup_photo(year, make, model):
     names = model_names(model)
     if not names:
         return None
-    search = f'{year} {make} {names[-1]} filetype:bitmap'
+    search = f'"{make}" "{names[-1]}" filetype:bitmap'
     params = {'action': 'query', 'format': 'json', 'generator': 'search', 'gsrnamespace': 6,
               'gsrlimit': 15, 'gsrsearch': search,
               'prop': 'imageinfo', 'iiprop': 'url|extmetadata|mime', 'iiurlwidth': 960}
@@ -76,10 +76,6 @@ def lookup_photo(year, make, model):
     candidates = []
     for page in pages.values():
         filename = comparable(page.get('title', '')[5:])
-        year_before_make = re.search(r'\b' + str(year) + r'\s+' + re.escape(comparable(make)) + r'\b', filename)
-        year_after_model = any(re.search(r'\b' + re.escape(name) + r'\s+' + str(year) + r'\b', filename) for name in expected)
-        if not year_before_make and not year_after_model:
-            continue
         if not any(re.search(r'\b' + re.escape(name) + r'\b', filename) for name in expected):
             continue
         if re.search(r'\b(?:rear|interior|engine|logo|wheel|dashboard|crash|wreck|damaged|toy|scale|diecast|tuned)\b', filename):

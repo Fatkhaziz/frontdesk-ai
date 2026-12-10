@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import VehiclePhoto, { bundledPhoto } from "./VehiclePhoto";
 import VehicleCatalogPicker from "./VehicleCatalogPicker";
+import { prepareVehiclePhoto } from "./vehiclePhotoUpload";
 import {
   Api,
   Run,
@@ -81,7 +82,7 @@ export default function ListingEditor({
     setApproved(false);
   }
   async function findPhoto() {
-    if (facts.photo_url || facts.catalog_photo || bundledPhoto(facts)) return;
+    if (facts.uploaded_photo || facts.photo_url || facts.catalog_photo || bundledPhoto(facts)) return;
     if (!facts.make.trim() || !facts.model.trim() || !Number.isInteger(facts.year) || facts.year < 1984) return;
     const request = ++photoLookup.current;
     const identity = { year: facts.year, make: facts.make.trim(), model: facts.model.trim() };
@@ -93,13 +94,13 @@ export default function ListingEditor({
       if (request !== photoLookup.current) return;
       if (photo) {
         setFacts((current) => current.year === identity.year && current.make.trim() === identity.make &&
-          current.model.trim() === identity.model && !current.photo_url ? { ...current, catalog_photo: photo } : current);
+          current.model.trim() === identity.model && !current.photo_url && !current.uploaded_photo ? { ...current, catalog_photo: photo } : current);
         setApproved(false);
       } else {
-        setPhotoNotice("No matching catalog photo found. Add an authorized photo URL below.");
+        setPhotoNotice("No matching catalog photo found. Upload your photo below.");
       }
     } catch {
-      if (request === photoLookup.current) setPhotoNotice("Photo search is temporarily unavailable. Try again or add a photo URL.");
+      if (request === photoLookup.current) setPhotoNotice("Photo search is temporarily unavailable. Try again or upload your photo.");
     } finally {
       if (request === photoLookup.current) setPhotoSearching(false);
     }
@@ -176,11 +177,11 @@ export default function ListingEditor({
         <VehicleCatalogPicker api={api} run={run} busy={busy} onSelect={(selected) => {
           photoLookup.current += 1;
           setPhotoSearching(false);
-          setPhotoNotice(selected.catalog_photo || bundledPhoto(selected as Facts) ? "" : "No matching catalog photo found. Add an authorized photo URL below.");
+          setPhotoNotice(selected.catalog_photo || bundledPhoto(selected as Facts) ? "" : "No matching catalog photo found. Upload your photo below.");
           setFacts((prior) => ({
             ...prior,
             ...((prior.year !== selected.year || prior.make !== selected.make || prior.model !== selected.model) ?
-              { photo_url: null } : {}),
+              { photo_url: null, uploaded_photo: null } : {}),
             ...selected,
           }));
           setApproved(false);
@@ -322,16 +323,35 @@ export default function ListingEditor({
             {facts.epa_vehicle_id && <a href={"https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=" + facts.epa_vehicle_id}
               target="_blank" rel="noreferrer">EPA source for these estimates ↗</a>}
           </div>
-          <label className="full-width">
-            Vehicle photo URL
-            <input value={facts.photo_url || ""} maxLength={2000} onChange={(e) => update("photo_url", e.target.value)} />
-            <small>Use an HTTPS image link for a photo you have permission to publish.</small>
-          </label>
+          <div className="full-width photo-upload">
+            <label>
+              Upload photo
+              <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) run(async () => {
+                    const uploaded = await prepareVehiclePhoto(file);
+                    photoLookup.current += 1;
+                    setPhotoSearching(false);
+                    setPhotoNotice("Photo added. Save the listing to keep it.");
+                    setFacts((current) => ({ ...current, uploaded_photo: uploaded, photo_url: null }));
+                    setApproved(false);
+                  });
+                }} />
+              <small>Choose a JPG, PNG or WebP image from your device.</small>
+            </label>
+            {facts.uploaded_photo && <button type="button" disabled={busy} onClick={() => {
+              setFacts((current) => ({ ...current, uploaded_photo: null }));
+              setApproved(false);
+              setPhotoNotice("");
+            }}>Remove uploaded photo</button>}
+          </div>
           <div className="full-width">
             <VehiclePhoto facts={facts} />
             {photoSearching && <small role="status">Finding vehicle photo…</small>}
             {photoNotice && <small role="status">{photoNotice}</small>}
-            {!facts.photo_url && !facts.catalog_photo && !bundledPhoto(facts) &&
+            {!facts.uploaded_photo && !facts.photo_url && !facts.catalog_photo && !bundledPhoto(facts) &&
               <button type="button" disabled={busy || photoSearching || !facts.make.trim() || !facts.model.trim() || !Number.isInteger(facts.year)}
                 onClick={findPhoto}>Find vehicle photo</button>}
           </div>
