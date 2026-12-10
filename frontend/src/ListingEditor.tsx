@@ -1,5 +1,5 @@
-import { useState } from "react";
-import VehiclePhoto from "./VehiclePhoto";
+import { useRef, useState } from "react";
+import VehiclePhoto, { bundledPhoto } from "./VehiclePhoto";
 import VehicleCatalogPicker from "./VehicleCatalogPicker";
 import {
   Api,
@@ -7,6 +7,7 @@ import {
   Car,
   Facts,
   blank,
+  CatalogPhoto,
   money,
   vehicleName,
   dollarsToCents,
@@ -42,6 +43,9 @@ export default function ListingEditor({
   const [price, setPrice] = useState(
     car ? String(car.facts.price / 100) : "",
   );
+  const photoLookup = useRef(0);
+  const [photoSearching, setPhotoSearching] = useState(false);
+  const [photoNotice, setPhotoNotice] = useState("");
   const [description, setDescription] = useState(car?.description || "");
   const [featureText, setFeatureText] = useState(
     (car?.facts.features || []).join(", "),
@@ -56,6 +60,11 @@ export default function ListingEditor({
     featureText !== (car.facts.features || []).join(", ");
   function update(key: string, value: string) {
     const identityChanged = ["year", "make", "model"].includes(key);
+    if (identityChanged) {
+      photoLookup.current += 1;
+      setPhotoSearching(false);
+      setPhotoNotice("");
+    }
     setFacts({
       ...facts,
       ...(identityChanged ? { catalog_photo: null } : {}),
@@ -70,6 +79,30 @@ export default function ListingEditor({
         : value,
     });
     setApproved(false);
+  }
+  async function findPhoto() {
+    if (facts.photo_url || facts.catalog_photo || bundledPhoto(facts)) return;
+    if (!facts.make.trim() || !facts.model.trim() || !Number.isInteger(facts.year) || facts.year < 1984) return;
+    const request = ++photoLookup.current;
+    const identity = { year: facts.year, make: facts.make.trim(), model: facts.model.trim() };
+    setPhotoSearching(true);
+    setPhotoNotice("");
+    try {
+      const query = new URLSearchParams({ year: String(identity.year), make: identity.make, model: identity.model });
+      const photo: CatalogPhoto | null = await api("/vehicle-specs/photo?" + query);
+      if (request !== photoLookup.current) return;
+      if (photo) {
+        setFacts((current) => current.year === identity.year && current.make.trim() === identity.make &&
+          current.model.trim() === identity.model && !current.photo_url ? { ...current, catalog_photo: photo } : current);
+        setApproved(false);
+      } else {
+        setPhotoNotice("No matching catalog photo found. Add an authorized photo URL below.");
+      }
+    } catch {
+      if (request === photoLookup.current) setPhotoNotice("Photo search is temporarily unavailable. Try again or add a photo URL.");
+    } finally {
+      if (request === photoLookup.current) setPhotoSearching(false);
+    }
   }
   function currentFacts() {
     const features = new Map<string, string>();
@@ -141,6 +174,9 @@ export default function ListingEditor({
         </h3>
         <p>Enter the facts customers can rely on. Prices are in US dollars.</p>
         <VehicleCatalogPicker api={api} run={run} busy={busy} onSelect={(selected) => {
+          photoLookup.current += 1;
+          setPhotoSearching(false);
+          setPhotoNotice(selected.catalog_photo || bundledPhoto(selected as Facts) ? "" : "No matching catalog photo found. Add an authorized photo URL below.");
           setFacts((prior) => ({
             ...prior,
             ...((prior.year !== selected.year || prior.make !== selected.make || prior.model !== selected.model) ?
@@ -157,6 +193,7 @@ export default function ListingEditor({
               value={facts.make}
               maxLength={80}
               onChange={(e) => update("make", e.target.value)}
+              onBlur={findPhoto}
             />
           </label>
           <label>
@@ -165,6 +202,7 @@ export default function ListingEditor({
               value={facts.model}
               maxLength={80}
               onChange={(e) => update("model", e.target.value)}
+              onBlur={findPhoto}
             />
           </label>
           <label>
@@ -175,6 +213,7 @@ export default function ListingEditor({
               max={new Date().getFullYear() + 1}
               value={Number.isNaN(facts.year) ? "" : facts.year}
               onChange={(e) => update("year", e.target.value)}
+              onBlur={findPhoto}
             />
           </label>
           <label>
@@ -288,7 +327,14 @@ export default function ListingEditor({
             <input value={facts.photo_url || ""} maxLength={2000} onChange={(e) => update("photo_url", e.target.value)} />
             <small>Use an HTTPS image link for a photo you have permission to publish.</small>
           </label>
-          <VehiclePhoto facts={facts} />
+          <div className="full-width">
+            <VehiclePhoto facts={facts} />
+            {photoSearching && <small role="status">Finding vehicle photo…</small>}
+            {photoNotice && <small role="status">{photoNotice}</small>}
+            {!facts.photo_url && !facts.catalog_photo && !bundledPhoto(facts) &&
+              <button type="button" disabled={busy || photoSearching || !facts.make.trim() || !facts.model.trim() || !Number.isInteger(facts.year)}
+                onClick={findPhoto}>Find vehicle photo</button>}
+          </div>
           <label className="full-width">
             Documented features
             <input

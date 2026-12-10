@@ -334,6 +334,7 @@ main.owner-app { max-width:none; margin:0; padding:0; }
   margin-top: .75rem;
 }
 .vehicle-photo {
+  position: relative;
   margin: 0;
   min-width: 0;
 }
@@ -341,18 +342,59 @@ main.owner-app { max-width:none; margin:0; padding:0; }
   display: block;
   width: 100%;
   aspect-ratio: 16 / 10;
-  object-fit: contain;
+  object-fit: cover;
   background: #f3f4f6;
   border-radius: .6rem;
 }
-.vehicle-photo figcaption {
-  padding: .4rem 0;
+.photo-details {
+  position: absolute;
+  right: .65rem;
+  bottom: .65rem;
+  text-align: left;
   font-size: .75rem;
   font-weight: 400;
+  z-index: 1;
+}
+.photo-details summary {
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  color: #fff;
+  background: #202533cc;
+  cursor: pointer;
+  font-family: Georgia, serif;
+  font-style: italic;
+  list-style: none;
+}
+.photo-details summary::-webkit-details-marker {
+  display: none;
+}
+.photo-details summary:focus-visible {
+  outline: 2px solid #6758df;
+  outline-offset: 3px;
+}
+.photo-credit {
+  position: absolute;
+  right: 0;
+  bottom: 2.1rem;
+  width: 14rem;
+  max-width: calc(100vw - 4rem);
+  border-radius: .5rem;
+  padding: .75rem;
+  color: #273041;
+  background: #fff;
+  box-shadow: 0 4px 20px #0003;
   overflow-wrap: anywhere;
 }
-.inventory-card > .vehicle-photo figcaption {
-  padding-inline: 1rem;
+.photo-credit p {
+  margin: 0 0 .35rem;
+  font-size: inherit;
+}
+.photo-credit small {
+  display: block;
+  margin-top: .35rem;
 }
 .editor .vehicle-photo,
 .public-hero .vehicle-photo {

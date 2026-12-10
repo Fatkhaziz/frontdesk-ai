@@ -98,7 +98,7 @@ export default function VehicleCatalogPicker({ api, run, busy, onSelect }: {
         </select>
       </label>
     </div>
-    <small>Choosing a configuration fills the available EPA specs and shows a representative photo when available. You can also enter vehicle details manually.</small>
+    <small>Choosing a configuration fills the available specs and finds a catalog photo. You can also enter vehicle details manually.</small>
     {year && !busy && !makes.length && <p>No makes loaded for this year. Choose a different year or enter vehicle details manually.</p>}
     {model && !busy && !configurations.length && <p>No matching configurations loaded. You can enter the details manually.</p>}
   </fieldset>;
