@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import VehiclePhoto from './VehiclePhoto';
 import { Api, Config, Facts, money, vehicleName } from './domain';
 export default function PublicListing({ id, api, config }: {
     id: string;
@@ -58,14 +59,18 @@ export default function PublicListing({ id, api, config }: {
   </div>
   <div className="public-layout"><section>
     <h2>Vehicle details</h2>
+    <VehiclePhoto facts={listing.facts} />
     <p className="description">{listing.facts.synthetic ? 'Price and mileage are illustrative.' : listing.description}</p>
     <dl className="specs">
       <div><dt>Model year</dt><dd>{listing.facts.year}</dd></div>
       <div><dt>Mileage</dt><dd>{listing.facts.mileage.toLocaleString()} miles</dd></div>
       {listing.facts.seats && <div><dt>Seats</dt><dd>{listing.facts.seats}</dd></div>}
       {listing.facts.fuel_type && <div><dt>Fuel</dt><dd>{listing.facts.fuel_type.replaceAll('_', ' ')}</dd></div>}
+      {listing.facts.mpg_combined && <div><dt>Combined MPG</dt><dd>{listing.facts.mpg_combined}</dd></div>}
+      {listing.facts.mpge_combined && <div><dt>Combined MPGe</dt><dd>{listing.facts.mpge_combined}</dd></div>}
       {listing.facts.drivetrain && <div><dt>Drivetrain</dt><dd>{listing.facts.drivetrain.toUpperCase()}</dd></div>}
     </dl>
+    {listing.facts.epa_vehicle_id && <p><a href={`https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=${listing.facts.epa_vehicle_id}`} target="_blank" rel="noreferrer">FuelEconomy.gov estimate</a></p>}
   </section>
   <section className="chat"><h2>Ask about this vehicle</h2><p>Get an answer about price or mileage from the published listing.</p><p className="privacy">{config.questionMode === 'ai' ? 'Questions are processed by xAI. ' : ''}Use the staff inquiry form to share contact details.</p>
    <div className="conversation" role="log" aria-live="polite">{messages.length === 0 && <p className="empty">Try “What is the price?” or “How many miles does it have?”</p>}{messages.map((m, i) => <div key={i}><p className="bubble customer"><strong>You</strong>{m.question}</p><p className="bubble assistant"><strong>Vehicle assistant</strong>{m.answer}</p></div>)}</div>

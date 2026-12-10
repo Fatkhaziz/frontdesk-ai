@@ -1,0 +1,50 @@
+{
+  "civic": {
+    "author": "Tokumeigakarinoaoshima",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Honda_CIVIC_HATCHBACK_6MT_(6BA-FK7)_front.jpg",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "accord": {
+    "author": "Bull-Doser",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Honda_Accord_Hybrid_%E2%80%94_Front.jpg",
+    "licenseUrl": ""
+  },
+  "outback": {
+    "author": "Kevauto",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:2021_Subaru_Outback_Limited,_front_3.17.21.jpg",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "highlander": {
+    "author": "Clock38030",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:2022_Toyota_Highlander_XLE_3.5.jpg",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "bolt": {
+    "author": "Oleg Yunakov",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:2023_Chevrolet_Bolt_EV.jpg",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "camry": {
+    "author": "Captainmorlypogi1959",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:2022_Toyota_Camry_2.5_V_Hybrid_(Front).jpg",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "rav4": {
+    "author": "SsmIntrigue",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:2020_Toyota_Rav4_XLE,_Front_Left,_09-30-2020.jpg",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "telluride": {
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:2022_Kia_Telluride_DSC_2922.jpg",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  }
+}

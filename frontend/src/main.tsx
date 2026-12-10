@@ -22,6 +22,13 @@ import { Workspace } from "./business";
 import Icon from "./Icon";
 import "./style.css";
 import "./workspace.css";
+const passwordRequirements = [
+  { label: "At least 8 characters", check: (value: string) => value.length >= 8 },
+  { label: "An uppercase and a lowercase letter", check: (value: string) => /[A-Z]/.test(value) && /[a-z]/.test(value) },
+  { label: "A number", check: (value: string) => /[0-9]/.test(value) },
+  { label: "A special character, such as ! or @", check: (value: string) => /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?`~]/.test(value) },
+];
+
 function App() {
   const [config, setConfig] = useState<Config | null>(null),
     [token, setToken] = useState("");
@@ -208,7 +215,7 @@ function App() {
             <h2>{register ? "Register your business" : "Welcome back"}</h2>
             {register ? (
               <p>{config?.rehearsal
-                ? "Use an @example.invalid email and the password rehearsal. This test skips the confirmation email."
+                ? "Use an @example.invalid email for rehearsal. Email confirmation is simulated."
                 : "Confirm your email, then sign in to open your workspace."}</p>
             ) : <p>Sign in with your business account.</p>}
             <form
@@ -219,6 +226,8 @@ function App() {
                     throw Error("Please wait for the service to connect.");
                   if (!authClient) throw Error("Sign-in configuration is unavailable.");
                   if (register) {
+                    if (!passwordRequirements.every(({ check }) => check(password)))
+                      throw Error("Choose a password that meets all four requirements.");
                     const name = businessName.trim();
                     if (!name) throw Error("Enter your business name.");
                     const { data, error } = await authClient.auth.signUp({
@@ -273,11 +282,16 @@ function App() {
                   type="password"
                   required
                   autoComplete={register ? "new-password" : "current-password"}
-                  minLength={register ? 8 : undefined}
+                  aria-describedby={register ? "password-requirements" : undefined}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </label>
+              {register && <ul id="password-requirements" className="password-requirements">
+                {passwordRequirements.map(({ label, check }) => <li key={label}>
+                  <span aria-hidden="true">{check(password) ? "✓" : "○"}</span> {label}
+                </li>)}
+              </ul>}
               <button className="primary" disabled={busy || !config}>
                 {busy ? "Please wait…" : register ? "Create account" : "Sign in"}
               </button>

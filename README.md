@@ -8,7 +8,7 @@ A small-business receptionist project. Fall Release 1 demonstrates a dealership:
 
 ## Current release
 
-The customer home lists published dealerships. Each storefront has its own Inventory, Compare, AI chat and FAQs. Operators sign in at `/operator`. Each chat turn sends the buyer's current question and preferences to Grok. The backend checks the returned paragraphs against published evidence before displaying them. Owners manage knowledge and inquiries from the dashboard. Request evidence is available in the owner's **Request log**. The [live walkthrough](docs/showcase-release.md) maps each action to its code and tables.
+The customer home lists published dealerships. Each storefront has its own Inventory, Compare, AI chat and FAQs. Operators sign in at `/operator`. Open-ended AI chat sends the buyer's current question and preferences to Grok. Straightforward fuel-economy comparisons use published ratings directly. The backend checks inventory claims against published evidence and labels general Grok shopping opinions as **AI buying advice**. The comparison tools can also answer from published specs when live AI is unavailable. Owners manage knowledge and inquiries from the dashboard. Request evidence is available in the owner's **Request log**. The [live walkthrough](docs/showcase-release.md) maps each action to its code and tables.
 
 - [Complete requirements, use cases and measurable targets](docs/requirements.md)
 - [Current technical design and code/data map](docs/detailed-design.md)
@@ -41,7 +41,7 @@ Open **Operator sign-in → Register a new business** and enter the business nam
 
 For hosted signup, enable `FRONTDESK_OPERATOR_SIGNUP=1`, enable Supabase email signup, add the hosted operator URL to the redirect allowlist, and configure custom SMTP for confirmation emails to external addresses.
 
-**Show new business registration without waiting for an email.** With the frontend already built, run `.venv/bin/python -m scripts.rehearse` in a second Terminal tab. At [Operator sign-in on port 8002](http://127.0.0.1:8002/operator), click **Register a new business**. Enter a name, an unused `@example.invalid` email and the password `rehearsal`. The rehearsal simulates email confirmation and opens Business settings through the same workspace creation code. New workspaces are private until the owner publishes. The rehearsal uses a temporary database that resets at shutdown.
+**Show new business registration without waiting for an email.** With the frontend already built, run `.venv/bin/python -m scripts.rehearse` in a second Terminal tab. At [Operator sign-in on port 8002](http://127.0.0.1:8002/operator), click **Register a new business**. Enter a name, an unused `@example.invalid` email and a synthetic password such as `Rehearsal9!`. The rehearsal simulates email confirmation and opens Business settings through the same workspace creation code. New workspaces are private until the owner publishes. The rehearsal uses a temporary database that resets at shutdown.
 
 **Ridgeway showcase account recovery.** Ridgeway Auto is an existing workspace seeded by the showcase launcher. If its original login needs to be set up on a fresh showcase database, confirm the dedicated account in Supabase Authentication, launch once with `--with-second-dealership`, then link the confirmed account from the project folder:
 
@@ -74,3 +74,9 @@ The actual model call is `provider_call` in `backend/showcase_ai.py`. Newer evid
 ## Final-system scope
 
 Four roles and departments, resource bookings, phone reception, reminders, subscription sandbox, full dealership operations and complete salon/studio workflows remain the spring plan. Current table access is restricted through backend checks and revoked browser-role grants; RLS policies, enforced MFA, retention jobs and public rate limiting are not claimed implemented. SQLite is an isolated test adapter, not the deployment database. The current Mac application host will be replaced by a hosted HTTPS service; Grok and Supabase are already external services.
+
+### Add a vehicle from the catalog
+
+In **Operator → Listings → New listing**, choose catalog year, make, model, and trim or EPA configuration. FuelEconomy.gov fills drivetrain, fuel type, transmission and available fuel economy estimates. Enter the actual listing price, mileage and any documented features. The editor previews a bundled representative photo or looks for a licensed Wikimedia Commons match for the model year. If no match is available, enter an HTTPS URL for a photo you are authorized to use. The bundled photos were resized and converted to WebP under their original licenses. Owners can publish reviewed facts with an optional description.
+
+New operator accounts require at least eight characters with uppercase, lowercase, a number and a symbol. Set the same minimum length and required character groups in the live Supabase project’s Auth password policy so the provider enforces the rules as well.

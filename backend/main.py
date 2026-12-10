@@ -7,6 +7,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Literal, Optional
+from urllib.parse import urlsplit
 import httpx
 from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -89,6 +90,8 @@ def owner(member=Depends(identity)):
 app.include_router(create_router(identity, owner))
 from .shopping import create_router as shopping_router, format_shopping_inquiry
 app.include_router(shopping_router(identity, owner))
+from .vehicle_specs import CatalogPhoto, create_router as vehicle_specs_router
+app.include_router(vehicle_specs_router(identity))
 
 class Strict(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -166,16 +169,33 @@ class Facts(Strict):
     transmission: Optional[Literal['automatic','manual']] = None
     seats: Optional[int] = Field(default=None,ge=1,le=15)
     mpg_combined: Optional[float] = Field(default=None,gt=0,le=150)
+    mpge_combined: Optional[float] = Field(default=None,gt=0,le=250)
+    photo_url: Optional[str] = Field(default=None, max_length=2000)
+    catalog_photo: Optional[CatalogPhoto] = None
+    epa_vehicle_id: Optional[int] = Field(default=None,gt=0)
     cargo_cubic_feet: Optional[float] = Field(default=None,gt=0,le=500)
     features: list[str] = Field(default_factory=list,max_length=20)
     synthetic: bool = False
+
+    @field_validator('photo_url')
+    @classmethod
+    def photo_link(cls, value):
+        if value is None:
+            return value
+        url = urlsplit(value)
+        if url.scheme != 'https' or not url.hostname or url.username or url.password:
+            raise ValueError('Use an HTTPS photo URL.')
+        return value
 
     @field_validator('features')
     @classmethod
     def feature_labels(cls, values):
         if any(not value.strip() or len(value) > 80 for value in values):
             raise ValueError('Use short, nonempty feature labels.')
-        return list(dict.fromkeys(v.strip() for v in values))
+        unique = {}
+        for value in values:
+            unique.setdefault(value.strip().casefold(), value.strip())
+        return list(unique.values())
 
     @field_validator('make', 'model')
     @classmethod
@@ -298,7 +318,6 @@ def delete_listing(lid: str, m=Depends(owner)):
 def publish(lid:str,body:Approval,m=Depends(owner)):
     with connect() as c:
         row = record(c,lid,m)
-        if not row['description'].strip(): raise HTTPException(422,'Review a description before publishing')
         snapshot = json.dumps({'facts':json.loads(row['facts']),'description':row['description']})
         r = execute(c,'UPDATE listings SET published=%s,published_revision=revision,approved_revision=revision,approved_by=%s WHERE id=%s AND business_id=%s AND revision=%s RETURNING id',(snapshot,m['subject'],lid,m['business_id'],body.expected_revision)).fetchone()
         if not r: raise HTTPException(409,'Stale approval; reload and review')

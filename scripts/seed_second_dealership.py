@@ -5,7 +5,7 @@ import uuid
 
 from backend.ai import now
 from backend.db import connect, execute
-from scripts.sample_inventory import save_sample_listing
+from scripts.sample_inventory import refresh_sample_specs, save_sample_listing
 
 BUSINESS_ID = 'frontdesk-demo-ridgeway'
 NAME = 'Ridgeway Auto'
@@ -35,10 +35,12 @@ def seed():
         ('Ridgeway City EV', {
             'make':'Chevrolet','model':'Bolt EV 1LT','year':2023,'price':2180000,
             'mileage':29000,'seats':5,'body_style':'hatchback','fuel_type':'electric','drivetrain':'fwd',
+            'mpge_combined':120,'epa_vehicle_id':45751,
         }),
         ('Ridgeway Trail AWD', {
             'make':'Kia','model':'Telluride SX AWD','year':2022,'price':2840000,
             'mileage':36000,'seats':7,'body_style':'suv','fuel_type':'gasoline','drivetrain':'awd',
+            'mpg_combined':21,'epa_vehicle_id':43994,
         }),
     ]
     cards = inventory_card(SAMPLE_ANSWER, 'Inventory information')
@@ -54,8 +56,13 @@ def seed():
             execute(c, 'UPDATE businesses SET name=%s WHERE id=%s AND name=%s',
                     (NAME, BUSINESS_ID, LEGACY_NAME))
         for legacy_model, facts in vehicles:
-            save_sample_listing(c, BUSINESS_ID, listing_id(legacy_model), ACTOR, facts,
-                                ('Demo', legacy_model), LEGACY_DESCRIPTION, create=bool(created))
+            lid = listing_id(legacy_model)
+            action = save_sample_listing(c, BUSINESS_ID, lid, ACTOR, facts,
+                                         ('Demo', legacy_model), LEGACY_DESCRIPTION, create=bool(created))
+            if not action:
+                old = {key: value for key, value in facts.items()
+                       if key not in ('epa_vehicle_id', 'mpg_combined', 'mpge_combined')}
+                refresh_sample_specs(c, BUSINESS_ID, lid, ACTOR, facts, old)
         if created:
             revision = 1
             execute(c, '''INSERT INTO dealer_knowledge

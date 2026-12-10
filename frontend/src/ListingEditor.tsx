@@ -1,4 +1,6 @@
 import { useState } from "react";
+import VehiclePhoto from "./VehiclePhoto";
+import VehicleCatalogPicker from "./VehicleCatalogPicker";
 import {
   Api,
   Run,
@@ -38,7 +40,7 @@ export default function ListingEditor({
 }: Props) {
   const [facts, setFacts] = useState<Facts>(car?.facts || blank);
   const [price, setPrice] = useState(
-    String((car?.facts.price ?? blank.price) / 100),
+    car ? String(car.facts.price / 100) : "",
   );
   const [description, setDescription] = useState(car?.description || "");
   const [featureText, setFeatureText] = useState(
@@ -53,8 +55,14 @@ export default function ListingEditor({
     description !== car.description ||
     featureText !== (car.facts.features || []).join(", ");
   function update(key: string, value: string) {
+    const identityChanged = ["year", "make", "model"].includes(key);
     setFacts({
       ...facts,
+      ...(identityChanged ? { catalog_photo: null } : {}),
+      ...(identityChanged && facts.epa_vehicle_id ? {
+        epa_vehicle_id: null, mpg_combined: null, mpge_combined: null,
+        fuel_type: null, drivetrain: null, transmission: null,
+      } : {}),
       [key]: ["year", "mileage"].includes(key)
         ? value === ""
           ? NaN
@@ -64,20 +72,28 @@ export default function ListingEditor({
     setApproved(false);
   }
   function currentFacts() {
+    const features = new Map<string, string>();
+    for (const item of featureText.split(",")) {
+      const label = item.trim();
+      if (label && !features.has(label.toLowerCase())) features.set(label.toLowerCase(), label);
+    }
     const next = {
       ...facts,
       make: facts.make.trim(),
       model: facts.model.trim(),
       price: dollarsToCents(price),
-      features: featureText
-        .split(",")
-        .map((v) => v.trim())
-        .filter(Boolean),
+      features: [...features.values()],
+      photo_url: facts.photo_url?.trim() || null,
     };
     validateFacts(next);
+    if (next.photo_url) {
+      const url = new URL(next.photo_url, location.origin);
+      if (!next.photo_url.startsWith("https://") || url.protocol !== "https:" || url.username || url.password)
+        throw Error("Enter a valid HTTPS photo URL.");
+    }
     return next;
   }
-  async function saveDraft(updateSelection = true) {
+  async function saveDraft() {
     const next = currentFacts();
     if (car && !dirty) return car;
     const saved = await api(
@@ -89,7 +105,7 @@ export default function ListingEditor({
         ...(car ? { expected_revision: car.revision } : {}),
       },
     );
-    if (updateSelection) onSaved(saved);
+    onSaved(saved);
     await refresh();
     return saved as Car;
   }
@@ -124,6 +140,16 @@ export default function ListingEditor({
           <span className="step">1</span>Vehicle details
         </h3>
         <p>Enter the facts customers can rely on. Prices are in US dollars.</p>
+        <VehicleCatalogPicker api={api} run={run} busy={busy} onSelect={(selected) => {
+          setFacts((prior) => ({
+            ...prior,
+            ...((prior.year !== selected.year || prior.make !== selected.make || prior.model !== selected.model) ?
+              { photo_url: null } : {}),
+            ...selected,
+          }));
+          setApproved(false);
+          notify("EPA details added. Review them before saving.");
+        }} />
         <div className="field-grid">
           <label>
             Make
@@ -225,6 +251,7 @@ export default function ListingEditor({
             [
               ["seats", "Seats", 1, 15],
               ["mpg_combined", "Documented combined MPG", 1, 150],
+              ["mpge_combined", "Documented combined MPGe", 1, 250],
               ["cargo_cubic_feet", "Cargo space (cubic feet)", 1, 500],
             ] as const
           ).map(([key, label, min, max]) => (
@@ -232,6 +259,7 @@ export default function ListingEditor({
               {label}
               <input
                 type="number"
+                aria-label={label}
                 min={min}
                 max={max}
                 step={key === "seats" ? 1 : "any"}
@@ -239,6 +267,7 @@ export default function ListingEditor({
                 onChange={(e) => {
                   setFacts({
                     ...facts,
+                    ...(["mpg_combined", "mpge_combined"].includes(key) ? { epa_vehicle_id: null } : {}),
                     [key]:
                       e.target.value === "" ? null : Number(e.target.value),
                   });
@@ -250,11 +279,20 @@ export default function ListingEditor({
               </small>
             </label>
           ))}
+          <div className="full-width">
+            {facts.epa_vehicle_id && <a href={"https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=" + facts.epa_vehicle_id}
+              target="_blank" rel="noreferrer">EPA source for these estimates ↗</a>}
+          </div>
+          <label className="full-width">
+            Vehicle photo URL
+            <input value={facts.photo_url || ""} maxLength={2000} onChange={(e) => update("photo_url", e.target.value)} />
+            <small>Use an HTTPS image link for a photo you have permission to publish.</small>
+          </label>
+          <VehiclePhoto facts={facts} />
           <label className="full-width">
             Documented features
             <input
               value={featureText}
-              placeholder="For example: heated seats, rear camera"
               maxLength={1000}
               onChange={(e) => {
                 setFeatureText(e.target.value);
@@ -299,7 +337,7 @@ export default function ListingEditor({
                 currentFacts();
                 setGenerating(true);
                 try {
-                  const saved = await saveDraft(false);
+                  const saved = await saveDraft();
                   const result = await api(
                     "/listings/" + saved.id + "/draft",
                     "POST",
@@ -309,10 +347,6 @@ export default function ListingEditor({
                   await refresh();
                   notify(
                     "Grok description saved as a private draft. Review or edit it before publishing.",
-                  );
-                } catch {
-                  throw Error(
-                    "Grok could not finish the draft. Your saved listing is safe. Try the free formatter or retry later.",
                   );
                 } finally {
                   setGenerating(false);
@@ -387,20 +421,24 @@ export default function ListingEditor({
             </p>
             <div className="saved-summary">
               <h4>{vehicleName(car.facts)}</h4>
+              <VehiclePhoto facts={car.facts} />
               <p>
                 {money(car.facts.price)} USD ·{" "}
                 {car.facts.mileage.toLocaleString()} miles ·{" "}
                 {car.facts.availability}
               </p>
               <p>
-                {car.description || "Save a description before publishing."}
+                {car.description || "Customers will see the vehicle details above. A description is optional."}
               </p>
             </div>
             {dirty && (
-              <p className="notice">
-                You have unsaved changes. Save them before approving. Customers
-                still see the previously published revision.
-              </p>
+              <div className="notice">
+                <p>Save your changes before approving this revision.</p>
+                <button disabled={busy} onClick={() => run(async () => {
+                  await saveDraft();
+                  notify("Changes saved. Review and approve this revision.");
+                })}>Save changes for review</button>
+              </div>
             )}
             <label className="checkbox">
               <input
@@ -415,7 +453,7 @@ export default function ListingEditor({
             <div className="actions">
               <button
                 className="primary"
-                disabled={busy || dirty || !approved || !car.description.trim()}
+                disabled={busy || dirty || !approved}
                 onClick={() =>
                   run(async () => {
                     await api("/listings/" + car.id + "/publish", "POST", {
@@ -445,10 +483,10 @@ export default function ListingEditor({
             </div>
           </>
         ) : (
-          <p>
-            Save a private listing first. Its exact saved revision will appear
-            here for approval.
-          </p>
+          <button disabled={busy} onClick={() => run(async () => {
+            await saveDraft();
+            notify("Draft saved. Review and approve it here.");
+          })}>Save listing for review</button>
         )}
       </section>
       {car && (

@@ -1,3 +1,4 @@
+import VehiclePhoto from "./VehiclePhoto";
 import { useEffect, useRef, useState } from "react";
 import {
   Api,
@@ -31,6 +32,7 @@ type Preferences = {
   drivetrain: string;
   priorities: string[];
   required_features: string[];
+  shopping_notes?: string[];
 };
 const defaults: Preferences = {
   budget_cents: null,
@@ -42,6 +44,7 @@ const defaults: Preferences = {
   drivetrain: "any",
   priorities: [],
   required_features: [],
+  shopping_notes: [],
 };
 const fields: [keyof Facts, string][] = [
   ["price", "Vehicle price"],
@@ -52,7 +55,8 @@ const fields: [keyof Facts, string][] = [
   ["drivetrain", "Drivetrain"],
   ["transmission", "Transmission"],
   ["seats", "Seats"],
-  ["mpg_combined", "Combined MPG (documented)"],
+  ["mpg_combined", "Combined MPG"],
+  ["mpge_combined", "Combined MPGe"],
   ["cargo_cubic_feet", "Cargo space (cu ft)"],
   ["features", "Documented features"],
   ["availability", "Availability"],
@@ -78,6 +82,7 @@ type Message = {
   follow_up?: string;
   sources: Source[];
   partial: boolean;
+  mode?: string;
 };
 type ChatError = { question: string; detail: string; requestId?: string };
 
@@ -163,9 +168,7 @@ export default function PublicShop({
     setSelected((ids) =>
       ids.includes(lid)
         ? ids.filter((i) => i !== lid)
-        : ids.length < 3
-          ? [...ids, lid]
-          : ids,
+        : [...ids, lid],
     );
     setComparison(null);
   }
@@ -208,13 +211,13 @@ export default function PublicShop({
   }
   async function ask(text = question) {
     const message = text.trim();
-    if (!message || !ai || lock.current) return;
+    if (!message || lock.current) return;
     setTab("AI chat");
     await work(async () => {
       setPendingQuestion(message);
       setChatError(null);
       try {
-        const history = messages.slice(-4).flatMap((turn) => [
+        const history = messages.slice(-8).flatMap((turn) => [
           { role: "user", content: turn.question },
           { role: "assistant", content: (turn.answer + " " + (turn.follow_up || "")).slice(0, 1600) },
         ]);
@@ -223,10 +226,11 @@ export default function PublicShop({
           preferences: currentPrefs(),
           history,
           selected_ids: selected,
+          allow_factual_fallback: true,
         });
         setMessages((existing) => [...existing, {
           question: message, answer: reply.answer, follow_up: reply.follow_up,
-          sources: reply.sources, partial: reply.answer_mode === "partial_ai_explanation",
+          sources: reply.sources, mode: reply.answer_mode, partial: reply.answer_mode === "partial_ai_explanation",
         }]);
         setPreferences(reply.preferences);
         setFeaturesText(reply.preferences.required_features.join(", "));
@@ -485,7 +489,7 @@ export default function PublicShop({
                 <div>
                   <h2>Published inventory</h2>
                   <p className="muted">
-                    Select two or three vehicles to compare.
+                    Select any published vehicles from this dealership. Choose at least two to compare.
                   </p>
                 </div>
               </div>
@@ -507,6 +511,7 @@ export default function PublicShop({
                       (selected.includes(l.id) ? "selected" : "")
                     }
                   >
+                    <VehiclePhoto facts={l.facts} />
                     <div className="inventory-content">
                       <span
                         className={
@@ -546,9 +551,7 @@ export default function PublicShop({
                         <input
                           type="checkbox"
                           checked={selected.includes(l.id)}
-                          disabled={
-                            busy || (!selected.includes(l.id) && selected.length >= 3)
-                          }
+                          disabled={busy}
                           onChange={() => choose(l.id)}
                         />
                         Compare this vehicle
@@ -613,6 +616,7 @@ export default function PublicShop({
                           <th scope="col">Specification</th>
                           {chosen.map((l) => (
                             <th scope="col" key={l.id}>
+                              <VehiclePhoto facts={l.facts} />
                               {vehicleName(l.facts)}
                               <button
                                 className="text-button"
@@ -697,7 +701,7 @@ export default function PublicShop({
                 aria-live="polite"
               >
                 {!messages.length && !pendingQuestion && !chatError && (
-                  <p className="chat-intro">{ai ? "Tell me how you’ll use the car and what matters most to you." : "Chat is unavailable. You can compare listings or contact staff."}</p>
+                  <p className="chat-intro">{ai ? "Ask which car is better, compare fuel economy, or tell me what matters to you." : "Published comparisons are available. Live AI is currently unavailable."}</p>
                 )}
                 {messages.map((m, i) => (
                   <article key={i}>
@@ -706,7 +710,7 @@ export default function PublicShop({
                       {m.question}
                     </p>
                     <div className="bubble assistant">
-                      <strong>Assistant</strong>
+                      <strong>{m.mode === "general_ai_advice" ? "AI buying advice" : m.mode === "calculated" || m.mode === "factual_fallback" ? "Published comparison" : "AI assistant"}</strong>
                       <p className="chat-reply">{m.answer}</p>
                       {m.follow_up && (
                         <p className="followup-question">{m.follow_up}</p>
@@ -762,7 +766,7 @@ export default function PublicShop({
                         <button
                           key={lid}
                           onClick={() => {
-                            if (!selected.includes(lid) && selected.length < 3)
+                            if (!selected.includes(lid))
                               choose(lid);
                             setTab("Inventory");
                           }}
@@ -785,7 +789,7 @@ export default function PublicShop({
                   Your message
                   <textarea
                     maxLength={1000}
-                    disabled={aiBusy || !ai}
+                    disabled={aiBusy}
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
                     placeholder="Ask about a car or tell us what you need…"
@@ -793,11 +797,11 @@ export default function PublicShop({
                 </label>
                 <button
                   className="primary"
-                  disabled={busy || !ai || !question.trim()}
+                  disabled={busy || !question.trim()}
                 >
-                  Send to AI
+                  {ai ? "Send to AI" : "Ask about listings"}
                 </button>
-                <small>Messages go to xAI. Use the staff form for contact details.</small>
+                <small>{ai ? "AI questions may be sent to xAI. " : ""}Use the staff form for contact details.</small>
               </form>
             </section>
           )}

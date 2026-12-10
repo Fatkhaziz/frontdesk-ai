@@ -3,6 +3,7 @@ import base64
 import json
 import logging
 import os
+import string
 import tempfile
 import uuid
 from pathlib import Path
@@ -53,6 +54,7 @@ def main():
                         (subject, business_id, role))
 
         users = {email: rehearsal_user(subject, email) for email, (subject, _, _) in ACCOUNTS.items()}
+        passwords = dict.fromkeys(ACCOUNTS, 'rehearsal')
 
         def rehearsal_auth_user(request: Request):
             header = request.headers.get('Authorization', '')
@@ -68,7 +70,7 @@ def main():
             body = await request.json()
             email = str(body.get('email', '')).strip().lower()
             user = users.get(email)
-            if user is None or body.get('password') != 'rehearsal':
+            if user is None or body.get('password') != passwords.get(email):
                 raise HTTPException(400, 'Use a rehearsal account and the rehearsal password.')
             return rehearsal_session(user)
 
@@ -79,14 +81,22 @@ def main():
             metadata = body.get('data')
             name = metadata.get('frontdesk_business_name') if isinstance(metadata, dict) else None
             local, _, domain = email.partition('@')
-            if not local or domain != 'example.invalid' or body.get('password') != 'rehearsal':
-                raise HTTPException(400, 'Use an @example.invalid address and the rehearsal password.')
+            if not local or domain != 'example.invalid':
+                raise HTTPException(400, 'Use an @example.invalid email address.')
+            password = body.get('password')
+            if (not isinstance(password, str) or len(password) < 8
+                    or not any(ch in string.ascii_uppercase for ch in password)
+                    or not any(ch in string.ascii_lowercase for ch in password)
+                    or not any(ch in string.digits for ch in password)
+                    or not any(ch in string.punctuation for ch in password)):
+                raise HTTPException(400, 'Choose a password that meets all four requirements.')
             if email in users:
                 raise HTTPException(400, 'This rehearsal email already has an account. Sign in instead.')
             if not isinstance(name, str) or not 1 <= len(name.strip()) <= 120:
                 raise HTTPException(400, 'Enter a business name.')
             user = rehearsal_user(str(uuid.uuid4()), email, {'frontdesk_business_name': name.strip()})
             users[email] = user
+            passwords[email] = password
             return rehearsal_session(user)
 
         client = TestClient(app)
@@ -97,8 +107,11 @@ def main():
             assert client.put('/api/business/profile', headers=headers, json={'expected_revision': 0, 'profile': settings}).status_code == 200
             assert client.post('/api/business/profile/publish', headers=headers, json={'expected_revision': 1, 'confirm_approval': True}).status_code == 200
             if domain == 'dealership':
-                facts = {'make': 'Toyota', 'model': 'Camry', 'year': 2022, 'price': 2350000, 'mileage': 42000, 'availability': 'available'}
-                result = client.post('/api/listings', headers=headers, json={'facts': facts, 'description': '2022 Toyota Camry with 42,000 miles. Available for $23,500 USD.'})
+                facts = {'make': 'Toyota', 'model': 'Camry LE', 'year': 2022, 'price': 2350000, 'mileage': 42000,
+                         'availability': 'available', 'body_style': 'sedan', 'fuel_type': 'gasoline', 'seats': 5,
+                         'drivetrain': 'fwd', 'transmission': 'automatic', 'mpg_combined': 32,
+                         'epa_vehicle_id': 44348, 'synthetic': True}
+                result = client.post('/api/listings', headers=headers, json={'facts': facts, 'description': 'Sample listing. Price and mileage are illustrative.'})
                 assert result.status_code == 201
                 assert client.post('/api/listings/' + result.json()['id'] + '/publish', headers=headers, json={'expected_revision': 1, 'confirm_approval': True}).status_code == 200
 
@@ -113,7 +126,7 @@ def main():
         print('\nREHEARSAL ONLY — synthetic local data and simulated sign-in', flush=True)
         print(f'Open http://127.0.0.1:{port}/', flush=True)
         print('Accounts: ' + ', '.join(ACCOUNTS), flush=True)
-        print('Password for all rehearsal accounts: rehearsal', flush=True)
+        print('Password for preloaded rehearsal accounts: rehearsal', flush=True)
         print('Temporary data resets when this process stops. No paid AI calls are enabled.\n', flush=True)
         uvicorn.run(app, host='127.0.0.1', port=port, access_log=False)
         app.dependency_overrides.clear()
