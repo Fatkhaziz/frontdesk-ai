@@ -8,7 +8,7 @@ A small-business receptionist project. Fall Release 1 demonstrates a dealership:
 
 ## Current release
 
-The customer home lists published dealerships. Each storefront has its own Inventory, Compare, AI chat and FAQs. Operators sign in at `/operator`. Each chat turn sends the buyer's current question and preferences to Grok. The backend checks inventory claims against published evidence and labels general Grok shopping opinions as **AI buying advice**. The comparison tools can also answer from published specs when live AI is unavailable. Owners manage knowledge and inquiries from the dashboard. Request evidence is available in the owner's **Request log**. The [live walkthrough](docs/showcase-release.md) maps each action to its code and tables.
+The customer home lists published dealerships. Each storefront has its own Inventory, Compare, AI chat and FAQs. Operators sign in at `/operator`. Open-ended AI chat sends the buyer's current question and preferences to Grok. Straightforward fuel-economy comparisons use published ratings directly. The backend checks inventory claims against published evidence and labels general Grok shopping opinions as **AI buying advice**. The comparison tools can also answer from published specs when live AI is unavailable. Owners manage knowledge and inquiries from the dashboard. Request evidence is available in the owner's **Request log**. The [live walkthrough](docs/showcase-release.md) maps each action to its code and tables.
 
 - [Complete requirements, use cases and measurable targets](docs/requirements.md)
 - [Current technical design and code/data map](docs/detailed-design.md)
