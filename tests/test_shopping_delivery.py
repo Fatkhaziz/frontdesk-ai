@@ -153,3 +153,44 @@ class ShoppingDelivery(unittest.TestCase):
         for change in ({'source_ids':['foreign:price']}, {'preferences':{**Preferences().model_dump(),'min_seats':12}}, {'recommended_ids':[self.ids[1]],'preferences':{**Preferences().model_dump(),'budget_cents':2500000,'budget_kind':'vehicle'}}):
             message='My vehicle budget is $25,000.' if 'budget_cents' in change.get('preferences',{}) else 'Help me compare'
             self.assertEqual(self.ask(self.result(answer='[[S9999]]',**change),message=message).status_code,503)
+
+
+    def test_general_vehicle_opinion_is_generated_without_inventory_claims(self):
+        answer = 'I would lean toward the Camry for a daily driver. A comparable Altima is worth considering if the specific car is in better condition or better fits your budget.'
+        model_reply = self.result(general_advice=True, answer=[{'text': answer, 'source_ids': []}],
+                                  source_ids=[], recommended_ids=[], follow_up='Which Nissan model are you considering?')
+        with patch('backend.showcase_ai.provider_call', return_value=self.envelope(model_reply)) as provider:
+            response = self.client.post('/api/shop/a/assist', json={
+                'message': 'Which car is better, Toyota Camry or a Nissan car?'
+            })
+        provider.assert_called_once()
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()['answer_mode'], 'general_ai_advice')
+        self.assertEqual(response.json()['answer'], answer)
+        self.assertEqual(response.json()['sources'], [])
+
+        for invented in ('We have one in stock.', 'The Altima costs $22,000.'):
+            reply = {**model_reply, 'answer': [{'text': invented, 'source_ids': []}]}
+            self.assertEqual(self.ask(reply, message='Would you take an Altima?').status_code, 503)
+
+    def test_comparison_and_fuel_economy_support_four_selected_vehicles(self):
+        ids = self.ids.copy()
+        for facts in ({'model': 'Electric', 'mpg_combined': None, 'mpge_combined': 120},
+                      {'model': 'Unknown Economy', 'mpg_combined': None}):
+            result = self.client.post('/api/listings', json={'facts': {**self.facts, **facts}})
+            self.assertEqual(result.status_code, 201, result.text)
+            lid = result.json()['id']
+            self.assertEqual(self.client.post('/api/listings/' + lid + '/publish',
+                json={'expected_revision': 1, 'confirm_approval': True}).status_code, 200)
+            ids.append(lid)
+        comparison = self.client.post('/api/shop/a/compare', json={'listing_ids': ids})
+        self.assertEqual(comparison.status_code, 200, comparison.text)
+        self.assertEqual(len(comparison.json()['listings']), 4)
+        with patch('backend.showcase_ai.provider_call', side_effect=AssertionError('No AI needed for MPG')):
+            response = self.client.post('/api/shop/a/assist', json={
+                'selected_ids': ids, 'message': 'Which one has better MPG?'
+            })
+        self.assertEqual(response.json()['answer_mode'], 'calculated')
+        self.assertIn('Top combined MPG', response.json()['answer'])
+        self.assertIn('120', response.json()['answer'])
+        self.assertIn('No published fuel economy for 2022 Example Unknown Economy', response.json()['answer'])

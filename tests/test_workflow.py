@@ -97,13 +97,11 @@ class Workflow(unittest.TestCase):
   self.assertNotIn(secret,' '.join(logs.output))
   self.assertNotIn(secret,r.text)
 
- def test_manual_publication_requires_description_approval_and_owner(self):
+ def test_facts_can_be_published_without_description_with_owner_approval(self):
   r=self.client.post('/api/listings',json={'facts':self.facts})
   lid=r.json()['id']
-  self.assertEqual(self.publish(lid).status_code,422)
-  self.client.patch('/api/listings/'+lid,json={'facts':self.facts,'description':'Manual reviewed description','expected_revision':1})
-  self.assertEqual(self.client.post('/api/listings/'+lid+'/publish',json={'expected_revision':2,'confirm_approval':False}).status_code,422)
-  self.assertEqual(self.publish(lid,2).status_code,200)
+  self.assertEqual(self.client.post('/api/listings/'+lid+'/publish',json={'expected_revision':1,'confirm_approval':False}).status_code,422)
+  self.assertEqual(self.publish(lid).status_code,200)
   app.dependency_overrides.clear()
   public=self.client.get('/api/public/'+lid)
   self.assertEqual(public.status_code,200)
@@ -115,13 +113,12 @@ class Workflow(unittest.TestCase):
   from backend.ai import call_ai
   real_client=httpx.Client
   def handler(request):
-   if request.method=='GET':
-    return httpx.Response(200,json={'data':[{'id':'test-only'}]})
+   self.assertEqual(request.method, 'POST')
    body=json.loads(request.content)
    facts=json.loads(body['messages'][1]['content'])
    self.assertNotIn('price',facts)
    self.assertEqual(facts['price_usd'],'23000.00')
-   self.assertEqual(body['max_tokens'],200)
+   self.assertEqual(body['max_tokens'],600)
    return httpx.Response(200,json={'id':'mock-provider-id','model':'test-only','choices':[{'message':{'content':'{"description":"Toyota at $23,000 USD"}'}}],'usage':{'total_tokens':50}})
   with patch('backend.ai.httpx.Client',side_effect=lambda **kwargs: real_client(transport=httpx.MockTransport(handler))):
    lid=self.create()

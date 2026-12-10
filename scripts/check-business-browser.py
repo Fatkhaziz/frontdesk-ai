@@ -17,10 +17,10 @@ with sync_playwright() as playwright:
     context.on('page', lambda new_page: new_page.on('pageerror', lambda error: errors.append(str(error))))
     page.on('pageerror', lambda error: errors.append(str(error)))
 
-    def login(email):
+    def login(email, password="rehearsal"):
         page.goto(BASE + '/operator')
         page.get_by_label('Email', exact=True).fill(email)
-        page.get_by_label('Password', exact=True).fill('rehearsal')
+        page.get_by_label('Password', exact=True).fill(password)
         page.get_by_role('button', name='Sign in', exact=True).click()
         expect(page.get_by_role('navigation', name='Dashboard sections')).to_be_visible()
         expect(page.get_by_role('button', name='Business settings', exact=True)).to_be_visible()
@@ -115,6 +115,9 @@ with sync_playwright() as playwright:
     page.get_by_label('Email', exact=True).fill('faculty-test@example.invalid')
     page.get_by_label('Password', exact=True).fill('rehearsal')
     page.get_by_role('button', name='Create account', exact=True).click()
+    expect(page.get_by_role('alert')).to_contain_text('meets all four requirements')
+    page.get_by_label('Password', exact=True).fill('Rehearsal9!')
+    page.get_by_role('button', name='Create account', exact=True).click()
     expect(page.get_by_label('Business name', exact=True)).to_have_value('Faculty Test Motors')
     shop = page.get_by_role('link', name='Open customer site')
     shop_path = shop.get_attribute('href')
@@ -122,7 +125,38 @@ with sync_playwright() as playwright:
     assert 'Faculty Test Motors' not in page.request.get(BASE + '/api/shop').text()
     page.get_by_role('button', name='Listings', exact=True).click()
     expect(page.get_by_role('button', name='Toyota Camry', exact=False)).to_have_count(0)
-    login('faculty-test@example.invalid')
+    # Simulate EPA responses so CI can exercise catalog selection without depending on internet access.
+    catalog = {
+        'makes': [{'value': 'Honda', 'text': 'Honda'}],
+        'models': [{'value': 'Accord Hybrid', 'text': 'Accord Hybrid'}],
+        'options': [{'id': 44568, 'label': 'Auto, 4 cyl, 2.0 L'}],
+        '44568': {'catalog_year': 2022, 'catalog_make': 'Honda', 'catalog_model': 'Accord Hybrid',
+                  'epa_vehicle_id': 44568, 'mpg_combined': 47, 'mpge_combined': None,
+                  'fuel_type': 'hybrid', 'drivetrain': 'fwd', 'transmission': 'automatic'},
+    }
+    page.route('**/api/vehicle-specs/**', lambda route: route.fulfill(
+        json=catalog[route.request.url.split('?')[0].rsplit('/', 1)[1]]))
+    page.get_by_role('button', name='+ New listing', exact=True).click()
+    expect(page.get_by_label('Make', exact=True)).to_have_value('')
+    expect(page.get_by_label('Price (USD)', exact=True)).to_have_value('')
+    page.get_by_label('Catalog year').select_option('2022')
+    page.get_by_label('Catalog make').select_option('Honda')
+    page.get_by_label('Catalog model').select_option('Accord Hybrid')
+    page.get_by_label('Trim or EPA configuration').select_option('44568')
+    expect(page.get_by_label('Documented combined MPG', exact=True)).to_have_value('47')
+    expect(page.get_by_role('img', name='2022 Honda Accord Hybrid')).to_be_visible()
+    page.get_by_label('Price (USD)', exact=True).fill('22100')
+    page.get_by_label('Mileage (miles)', exact=True).fill('43000')
+    page.get_by_role('button', name='Save vehicle details').click()
+    page.get_by_role('button', name='Review and publish').click()
+    page.get_by_label('I reviewed the saved revision', exact=False).check()
+    page.get_by_role('button', name='Publish approved revision').click()
+    page.get_by_role('link', name='View public page').wait_for()
+    public.goto(BASE + shop_path)
+    expect(public.get_by_role('img', name='2022 Honda Accord Hybrid')).to_be_visible()
+    public.wait_for_function("""() => [...document.images].some(image =>
+        image.alt === '2022 Honda Accord Hybrid' && image.complete && image.naturalWidth > 0)""")
+    login('faculty-test@example.invalid', 'Rehearsal9!')
     expect(page.get_by_role('link', name='Open customer site')).to_have_attribute('href', shop_path)
 
     assert not errors, errors

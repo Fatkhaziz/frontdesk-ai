@@ -1,6 +1,13 @@
 export const money = (cents: number) =>
   (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
 export const vehicleName = (f: Facts) => `${f.year} ${f.make} ${f.model}`;
+export type CatalogPhoto = {
+  image_url: string;
+  source_url: string;
+  author: string;
+  license: string;
+  license_url: string;
+};
 export type Facts = {
   make: string;
   model: string;
@@ -14,6 +21,10 @@ export type Facts = {
   transmission?: string | null;
   seats?: number | null;
   mpg_combined?: number | null;
+  mpge_combined?: number | null;
+  epa_vehicle_id?: number | null;
+  photo_url?: string | null;
+  catalog_photo?: CatalogPhoto | null;
   cargo_cubic_feet?: number | null;
   features?: string[];
   synthetic?: boolean;
@@ -42,11 +53,11 @@ export type Api = (
 ) => Promise<any>;
 export type Run = (fn: () => Promise<void>) => Promise<void>;
 export const blank: Facts = {
-  make: "Toyota",
-  model: "Camry",
-  year: 2022,
-  price: 2350000,
-  mileage: 42000,
+  make: "",
+  model: "",
+  year: NaN,
+  price: NaN,
+  mileage: NaN,
   availability: "available",
 };
 export function dollarsToCents(value: string): number {

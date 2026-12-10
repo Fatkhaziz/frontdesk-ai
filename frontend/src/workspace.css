@@ -317,3 +317,56 @@ main.owner-app { max-width:none; margin:0; padding:0; }
   .workspace-metrics>span { min-width:60px; font-size:9px; }
   .actions button,.actions .button { font-size:11px; padding:9px 11px; }
 }
+
+.vehicle-catalog {
+  border: 1px solid var(--line, #d9dee6);
+  border-radius: .75rem;
+  margin: 0 0 1.25rem;
+  min-inline-size: 0;
+  padding: 1rem;
+}
+.vehicle-catalog legend {
+  font-weight: 650;
+  padding: 0 .35rem;
+}
+.vehicle-catalog small {
+  display: block;
+  margin-top: .75rem;
+}
+.vehicle-photo {
+  margin: 0;
+  min-width: 0;
+}
+.vehicle-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+  background: #f3f4f6;
+  border-radius: .6rem;
+}
+.vehicle-photo figcaption {
+  padding: .4rem 0;
+  font-size: .75rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.inventory-card > .vehicle-photo figcaption {
+  padding-inline: 1rem;
+}
+.editor .vehicle-photo,
+.public-hero .vehicle-photo {
+  max-width: 30rem;
+}
+.table-scroll .vehicle-photo {
+  width: min(12rem, 100%);
+}
+
+.password-requirements {
+  list-style: none;
+  padding: 0;
+  font-size: .875rem;
+}
+.password-requirements li {
+  margin-block: .2rem;
+}

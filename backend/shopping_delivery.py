@@ -2,7 +2,7 @@
 import re
 
 from .ai_rejection import Rejection
-from .shopping import validate_answer
+from .shopping import money_values, number_values, validate_answer
 
 
 def compact_sources(sources):
@@ -67,7 +67,14 @@ def prose_rejection(exc):
 
 
 def validate_delivery(result, data, body, sources):
+    advice = result.get('general_advice', False) if isinstance(result, dict) else False
+    if type(advice) is not bool:
+        raise Rejection('shape', 'shape')
+    if isinstance(result, dict) and 'general_advice' in result:
+        result = {key: value for key, value in result.items() if key != 'general_advice'}
     result = normalize_sources(result, sources)
+    if advice:
+        return validate_general_advice(result, data, body, sources)
     if isinstance(result['answer'], str):
         # Accept a checked plain-text reply if the model uses the older format.
         legacy = validate_answer(render_source_values(result, sources), data, body, sources)
@@ -133,3 +140,34 @@ def validate_delivery(result, data, body, sources):
     if rejected:
         return {**validated, 'answer_mode': 'partial_ai_explanation', 'validation_rejection': rejected.diagnostic(sources)}
     return {**validated, 'answer_mode': 'ai_explanation'}
+
+
+def validate_general_advice(result, data, body, sources):
+    if result['source_ids'] or result['recommended_ids']:
+        raise Rejection('sources', 'sources', 'source_ids')
+    paragraphs = result['answer']
+    if not isinstance(paragraphs, list) or not 1 <= len(paragraphs) <= 4:
+        raise Rejection('shape', 'answer', 'answer')
+    parts = []
+    for paragraph in paragraphs:
+        if (not isinstance(paragraph, dict) or set(paragraph) != {'text', 'source_ids'}
+                or paragraph['source_ids'] != [] or not isinstance(paragraph['text'], str)
+                or not 1 <= len(paragraph['text'].strip()) <= 350):
+            raise Rejection('shape', 'answer', 'answer')
+        parts.append(paragraph['text'].strip())
+    answer = '\n\n'.join(parts)
+    follow_up = result['follow_up']
+    if not isinstance(follow_up, str):
+        raise Rejection('shape', 'answer', 'follow_up')
+    allowed_years = set(re.findall(r'\b(?:19|20)\d{2}\b', body.message))
+    opinion = re.sub(r'\b(?:19|20)\d{2}\b',
+                     lambda match: '' if match.group() in allowed_years else match.group(),
+                     answer + ' ' + follow_up)
+    if number_values(opinion) or money_values(answer + ' ' + follow_up):
+        raise Rejection('claims', 'unsupported_number', 'answer')
+    if re.search(r'\b(?:in stock|we (?:have|offer|sell|charge)|available here|our (?:stock|price|warranty))\b', opinion, re.I):
+        raise Rejection('claims', 'unsupported_guarantee', 'answer')
+    checked = validate_answer({**result, 'answer': 'General buying advice.', 'follow_up': ''}, data, body, sources)
+    if len(follow_up) > 240:
+        raise Rejection('shape', 'answer', 'follow_up')
+    return {**checked, 'answer': answer, 'follow_up': follow_up, 'answer_mode': 'general_ai_advice'}

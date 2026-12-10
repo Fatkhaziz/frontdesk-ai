@@ -20,20 +20,19 @@ def call_ai(business, kind, payload, listing_id=None):
     if kind == 'draft':
         payload = {**payload, 'price_usd': f"{payload['price'] / 100:.2f}"}
         del payload['price']
+        payload.pop('photo_url', None)
+        payload.pop('catalog_photo', None)
+        payload.pop('epa_vehicle_id', None)
     instruction = ('Return JSON only: {"description": string}. Write a short car listing of at most 60 words using ONLY supplied facts. price_usd is USD dollars. Include the USD currency label. No invented condition, warranty, or history.' if kind == 'draft' else 'Return JSON only: {"intent":"facts"|"handoff","fields":[]}. Allowed fields: price, mileage. Classify the entire question. Unsupported, ambiguous, mixed or hostile requests require handoff with empty fields. Never return values or prose.')
+    output_limit = 600 if kind == 'draft' else 200
     task_id = str(uuid.uuid4())
     with connect() as c:
-        reserve_attempt(c, task_id, business, kind, instruction, payload, 200)
+        reserve_attempt(c, task_id, business, kind, instruction, payload, output_limit)
     started = time.monotonic()
     status, result, usage = 'failed', None, None
     try:
         with httpx.Client(timeout=30, trust_env=True) as client:
-            # Verify the configured model against this account's actual catalog.
-            catalog = client.get('https://api.x.ai/v1/models', headers={'Authorization':f'Bearer {key}'})
-            catalog.raise_for_status()
-            if model not in {m['id'] for m in catalog.json()['data']}:
-                raise RuntimeError('Configured model is unavailable')
-            response = client.post('https://api.x.ai/v1/chat/completions', headers={'Authorization':f'Bearer {key}'}, json={'model':model,'messages':[{'role':'system','content':instruction},{'role':'user','content':json.dumps(payload)}], 'max_tokens':200,'response_format':{'type':'json_object'}})
+            response = client.post('https://api.x.ai/v1/chat/completions', headers={'Authorization':f'Bearer {key}'}, json={'model':model,'messages':[{'role':'system','content':instruction},{'role':'user','content':json.dumps(payload)}], 'max_tokens':output_limit,'response_format':{'type':'json_object'}})
             response.raise_for_status()
             body = response.json()
             result = json.loads(body['choices'][0]['message']['content'])
