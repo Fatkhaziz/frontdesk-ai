@@ -278,10 +278,12 @@ class Workflow(unittest.TestCase):
    response=self.client.post('/api/listings',json={'facts':legacy,'description':'2022 Toyota Camry with 42,000 miles. Available for $23,500 USD.'})
    self.assertEqual(self.publish(response.json()['id']).status_code,200)
   # An ordinary owner record with a different description remains independent.
-  ordinary=self.client.post('/api/listings',json={'facts':legacy,'description':'Owner-entered stock vehicle.'}).json()['id']
+  ordinary=self.client.post('/api/listings',json={'facts':{**legacy,'price':2360000},'description':'Owner-entered stock vehicle.'}).json()['id']
   self.publish(ordinary)
+  duplicate=self.client.post('/api/listings',json={'facts':legacy,'description':'Earlier copy of the class Camry.'}).json()['id']
+  self.publish(duplicate)
   with patch('scripts.tidy_inventory.PRIMARY_BUSINESS_ID','a'), patch('scripts.tidy_inventory.BUSINESS_ID','b'):
-   self.assertEqual(tidy(),{'filled':2,'unpublished_duplicates':1})
+   self.assertEqual(tidy(),{'filled':2,'unpublished_duplicates':2})
    self.assertEqual(tidy(),{'filled':0,'unpublished_duplicates':0})
   self.assertEqual(self.client.get('/api/public/'+ordinary).status_code,200)
   listings=self.client.get('/api/shop/a').json()['listings']

@@ -51,7 +51,7 @@ def tidy():
                 signature = sample_signature(facts)
                 legacy_description = f"{facts['year']} {facts['make']} {facts['model']} with {facts['mileage']:,} miles. Available for ${facts['price']/100:,.0f} USD."
                 legacy = signature in LEGACY and snapshot['description'] in (legacy_description, SAMPLE_NOTICE)
-                if not facts.get('synthetic') and not legacy:
+                if not facts.get('synthetic') and signature not in LEGACY:
                     continue
                 if legacy and synchronized and not facts.get('epa_vehicle_id'):
                     facts = Facts.model_validate({**facts, **LEGACY[signature], 'synthetic': True}).model_dump()
