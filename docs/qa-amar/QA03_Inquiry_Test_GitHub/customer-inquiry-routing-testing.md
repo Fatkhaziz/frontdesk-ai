@@ -1,3 +1,4 @@
+
 # QA-03 — Customer Inquiry Routing and Data Isolation
 
 **Author:** Amar Al Balkhi  
@@ -7,9 +8,11 @@
 **Environment:** Windows, Chrome, local offline rehearsal, port 8002; synthetic data and simulated sign-in.
 
 ## Objective
+
 Verify that a customer inquiry reaches the intended dealership's operator inbox, preserves the submitted message and contact information, and does not appear in another dealership's inbox.
 
 ## Test data
+
 - Target: Lakefront Motors
 - Other dealership: Ridgeway Auto
 - Message: QA-03 TEST — I would like to schedule a test drive for the 2022 Toyota Camry at Lakefront Motors. This is a synthetic QA inquiry.
@@ -35,7 +38,26 @@ Verify that a customer inquiry reaches the intended dealership's operator inbox,
 5. [Ridgeway inbox isolation](screenshots/QA03-06-Ridgeway-Inbox-Isolation.png) — screenshot captured by tester for inclusion with the submission.
 
 ## Conclusion
+
 **Result: PASS for the tested owner-workspace inquiry routing scenario.** The inquiry reached Lakefront Motors, retained the synthetic message and contact, and was reported absent from Ridgeway Auto's inbox. No functional blocker was reported. The separate customer-side submission confirmation was not captured in the available evidence; successful delivery is demonstrated by the receiving inbox. The Ridgeway result is based on the tester's manual verification. Independent staff-role access, direct API authorization and production database isolation were not tested. The form observations do not independently establish server-side consent enforcement. No paid AI requests or production data access were required for this scenario.
 
 ## Remaining scope
-The separate subsequent private-edit check from QA-01 remains pending. This report does not claim comprehensive security coverage.
+
+The previously outstanding subsequent private-edit verification under QA-01 and dealership selection-reset verification under QA-02 were successfully completed during retesting on December 9, 2026.
+
+The December 9 retests were conducted in the local offline rehearsal environment on port 8002 using repository commit `181c2ea7115f05805027b57b452f36a391309946`.
+
+The QA-01 retest confirmed that subsequent private edits remained hidden from the public FAQ interface until republication.
+
+The QA-02 retest confirmed that vehicle selections reset when switching between Lakefront Motors and Ridgeway Auto in both directions during the tested navigation workflow.
+
+Both previously outstanding checks passed within the tested application interface scope. The updated results and supporting screenshots are documented in the following reports:
+
+- [QA-01 — Security and Data Isolation Testing](../security-data-isolation-testing.md)
+- [QA-02 — Dealership Data Isolation and Vehicle Comparison](../QA02_Dealership_Test_GitHub/dealership-isolation-testing.md)
+
+The original QA-03 testing results and application version remain unchanged. QA-03 was not repeated during the December 9 retesting session.
+
+Live database security, production authentication, database-level permissions, direct API authorization and AI-generated responses were not independently verified.
+
+This report does not claim comprehensive security coverage or production readiness.
