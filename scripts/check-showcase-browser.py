@@ -110,7 +110,8 @@ def main():
             shop.get_by_label('Compare this vehicle').first.check();shop.get_by_label('Compare this vehicle').nth(1).check()
             shop.get_by_role('button',name='Compare selected (2)',exact=True).click()
             expect(shop.get_by_text('Listed price difference: $3,000.00.',exact=False)).to_be_visible()
-            expect(shop.get_by_role('table')).to_contain_text('Not provided')
+            expect(shop.get_by_role('table')).not_to_contain_text('Not provided')
+            expect(shop.get_by_role('rowheader', name='Cargo space (cu ft)', exact=True)).to_have_count(0)
             shop.get_by_role('button',name='AI chat',exact=True).click()
             assert grok.call_count==calls, 'Opening the customer features unexpectedly requested inference'
             shop.get_by_label('Your message').fill('My vehicle budget is $25,000 and I need 5 seats for commuting.')

@@ -19,6 +19,7 @@ npm run build --prefix frontend
 if [[ " ${*:2} " == *" --with-second-dealership "* ]]; then
   .venv/bin/python -m scripts.seed_second_dealership --confirm-synthetic
   .venv/bin/python -m scripts.seed_showcase --confirm-synthetic --refresh-existing
+  .venv/bin/python -m scripts.tidy_inventory --confirm-synthetic
 fi
 if [[ " ${*:2} " == *" --verify-live "* ]]; then
   if ! .venv/bin/python -m scripts.acceptance_live; then

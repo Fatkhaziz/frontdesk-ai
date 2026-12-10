@@ -21,6 +21,7 @@ def call_ai(business, kind, payload, listing_id=None):
         payload = {**payload, 'price_usd': f"{payload['price'] / 100:.2f}"}
         del payload['price']
         payload.pop('photo_url', None)
+        payload.pop('uploaded_photo', None)
         payload.pop('catalog_photo', None)
         payload.pop('epa_vehicle_id', None)
     instruction = ('Return JSON only: {"description": string}. Write a short car listing of at most 60 words using ONLY supplied facts. price_usd is USD dollars. Include the USD currency label. No invented condition, warranty, or history.' if kind == 'draft' else 'Return JSON only: {"intent":"facts"|"handoff","fields":[]}. Allowed fields: price, mileage. Classify the entire question. Unsupported, ambiguous, mixed or hostile requests require handoff with empty fields. Never return values or prose.')

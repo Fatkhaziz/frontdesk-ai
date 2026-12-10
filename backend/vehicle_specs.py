@@ -38,25 +38,47 @@ def comparable(text):
     return ' '.join(re.findall(r'[a-z0-9]+', text.casefold()))
 
 
+def model_names(model):
+    """Translate catalog configuration suffixes into searchable model names."""
+    name = re.sub(r'\b(?:AWD|FWD|RWD|4WD|2WD|4x4|4x2)\b', '', model, flags=re.I)
+    name = re.sub(r'\b(?:2Dr|4Dr|5Dr)\b', '', name, flags=re.I)
+    name = re.sub(r'\s+', ' ', name).strip()
+    names = [name]
+    # Retail trim levels follow the model. Keep model-defining words such as
+    # Hybrid, EV, Sport and numerals so a different car is never substituted.
+    base = re.split(r'\s+(?:LE|SE|XLE|XSE|EX|EX-L|LX|SX|LXS|SEL|SXT|Limited|Premium|Touring|LT|LTZ|1LT|2LT|XLT|Lariat|Platinum|Prestige|Titanium)(?:\s|/|$)', name, maxsplit=1, flags=re.I)[0]
+    if base and base != name:
+        names.append(base)
+    bodyless = re.sub(r'\s+Coupe$', '', names[-1], flags=re.I)
+    if bodyless and bodyless != names[-1]:
+        names.append(bodyless)
+    return list(dict.fromkeys(value for value in names if value))
+
+
 @lru_cache(maxsize=256)
 def lookup_photo(year, make, model):
-    name = f'{year} {make} {model}'
-    title = comparable(name)
     headers = {'User-Agent': 'FrontDeskAI/1.0 (https://github.com/Fatkhaziz/frontdesk-ai)'}
+    names = model_names(model)
+    if not names:
+        return None
+    search = f'"{make}" "{names[-1]}" filetype:bitmap'
     params = {'action': 'query', 'format': 'json', 'generator': 'search', 'gsrnamespace': 6,
-              'gsrlimit': 8, 'gsrsearch': '"' + name.replace('"', '') + '" filetype:bitmap',
-              'prop': 'imageinfo', 'iiprop': 'url|extmetadata|mime', 'iiurlwidth': 640}
+              'gsrlimit': 15, 'gsrsearch': search,
+              'prop': 'imageinfo', 'iiprop': 'url|extmetadata|mime', 'iiurlwidth': 960}
     try:
-        payload = get_json('https://commons.wikimedia.org/w/api.php', params, headers, timeout=2.5)
+        payload = get_json('https://commons.wikimedia.org/w/api.php', params, headers, timeout=5)
         pages = payload.get('query', {}).get('pages', {})
     except (OSError, ValueError, AttributeError):
-        # Raising keeps a temporary network failure out of the cache.
         raise HTTPException(503, 'Catalog photo lookup is temporarily unavailable.') from None
     if not isinstance(pages, dict):
         return None
+    expected = [comparable(f'{make} {name}') for name in names]
+    candidates = []
     for page in pages.values():
         filename = comparable(page.get('title', '')[5:])
-        if not filename.startswith(title + ' ') or re.search(r'\b(?:rear|interior|engine|logo|wheel|dashboard)\b', filename):
+        if not any(re.search(r'\b' + re.escape(name) + r'\b', filename) for name in expected):
+            continue
+        if re.search(r'\b(?:rear|interior|engine|logo|wheel|dashboard|crash|wreck|damaged|toy|scale|diecast|tuned)\b', filename):
             continue
         for asset in page.get('imageinfo', []):
             if asset.get('mime') not in ('image/jpeg', 'image/png', 'image/webp'):
@@ -67,12 +89,17 @@ def lookup_photo(year, make, model):
                 continue
             artist = html.unescape(re.sub(r'<[^>]+>', '', info.get('Artist', {}).get('value', ''))).strip()
             try:
-                return CatalogPhoto(image_url=asset.get('thumburl'), source_url=asset.get('descriptionurl'),
-                                    license=license_name, license_url=info.get('LicenseUrl', {}).get('value'),
-                                    author=artist)
+                photo = CatalogPhoto(image_url=asset.get('thumburl'), source_url=asset.get('descriptionurl'),
+                                     license=license_name, license_url=info.get('LicenseUrl', {}).get('value'),
+                                     author=artist)
             except ValidationError:
                 continue
-    return None
+            # Front and three-quarter views provide a clearer inventory card.
+            rank = (not bool(re.search(r'\bfront\b', filename)),
+                    not bool(re.search(r'\b(?:left|right|quarter)\b', filename)),
+                    page.get('index', 1000))
+            candidates.append((rank, photo))
+    return min(candidates, key=lambda candidate: candidate[0])[1] if candidates else None
 
 
 def get_json(url, params, headers, *, timeout):

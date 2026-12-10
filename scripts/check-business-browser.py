@@ -1,5 +1,7 @@
 """Check the isolated rehearsal started with python -m scripts.rehearse."""
 import os
+import base64
+import re
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright, expect
@@ -145,6 +147,12 @@ with sync_playwright() as playwright:
     page.get_by_label('Trim or EPA configuration').select_option('44568')
     expect(page.get_by_label('Documented combined MPG', exact=True)).to_have_value('47')
     expect(page.get_by_role('img', name='2022 Honda Accord Hybrid')).to_be_visible()
+    page.get_by_label('Upload photo', exact=False).set_input_files({
+        'name': 'vehicle.png', 'mimeType': 'image/png',
+        'buffer': base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAEAAAAAoCAIAAADBrGu+AAAAWUlEQVR4nO3PUQkAIBTAwBfJSEYysiH8OITBAtxm7fN1wwUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWPHYBTvFApmlQAYIAAAAASUVORK5CYII='),
+    })
+    expect(page.get_by_text('Photo added. Save the listing to keep it.', exact=True)).to_be_visible()
+    expect(page.get_by_role('img', name='2022 Honda Accord Hybrid')).to_have_attribute('src', re.compile(r'^data:image/jpeg;base64,'))
     page.get_by_label('Price (USD)', exact=True).fill('22100')
     page.get_by_label('Mileage (miles)', exact=True).fill('43000')
     page.get_by_role('button', name='Save vehicle details').click()
@@ -153,7 +161,9 @@ with sync_playwright() as playwright:
     page.get_by_role('button', name='Publish approved revision').click()
     page.get_by_role('link', name='View public page').wait_for()
     public.goto(BASE + shop_path)
+    public.reload()
     expect(public.get_by_role('img', name='2022 Honda Accord Hybrid')).to_be_visible()
+    expect(public.get_by_role('img', name='2022 Honda Accord Hybrid')).to_have_attribute('src', re.compile(r'^data:image/jpeg;base64,'))
     public.wait_for_function("""() => [...document.images].some(image =>
         image.alt === '2022 Honda Accord Hybrid' && image.complete && image.naturalWidth > 0)""")
     login('faculty-test@example.invalid', 'Rehearsal9!')

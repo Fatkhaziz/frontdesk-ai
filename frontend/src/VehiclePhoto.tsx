@@ -26,10 +26,16 @@ export function bundledPhoto(facts: Pick<Facts, "year" | "make" | "model">): Cat
 export default function VehiclePhoto({ facts }: { facts: Facts }) {
   const [failed, setFailed] = useState<string[]>([]);
   const bundled = bundledPhoto(facts);
-  const credit = [facts.catalog_photo, bundled].find((photo) => photo && !failed.includes(photo.image_url));
-  const representative = credit?.image_url;
-  const custom = facts.photo_url?.startsWith("https://") ? facts.photo_url : undefined;
-  const source = [custom, representative].find((url) => url && !failed.includes(url));
+  const photos = [facts.catalog_photo, bundled].filter((photo): photo is CatalogPhoto => !!photo);
+  const choices: { source: string; credit?: CatalogPhoto }[] = [];
+  if (facts.uploaded_photo?.startsWith("data:image/jpeg;base64,")) choices.push({ source: facts.uploaded_photo });
+  if (facts.photo_url?.startsWith("https://")) choices.push({ source: facts.photo_url });
+  for (const photo of photos) {
+    choices.push({ source: photo.image_url, credit: photo });
+    const original = photo.image_url.match(/^https:\/\/(?:thumb|upload)\.wikimedia\.org\/wikipedia\/commons\/thumb\/(.+)\/[^/]+$/);
+    if (original) choices.push({ source: "https://upload.wikimedia.org/wikipedia/commons/" + original[1], credit: photo });
+  }
+  const { source, credit } = choices.find((choice) => !failed.includes(choice.source)) || {};
   if (!source) return null;
   return <figure className="vehicle-photo">
     <img
@@ -39,9 +45,14 @@ export default function VehiclePhoto({ facts }: { facts: Facts }) {
       referrerPolicy="no-referrer"
       onError={() => setFailed((previous) => [...previous, source])}
     />
-    {source === representative && credit && <figcaption>
-      Representative photo · <a href={credit.source_url} target="_blank" rel="noreferrer">{credit.author || "Wikimedia Commons"}</a>
-      {" · "}{credit.license_url ? <a href={credit.license_url} target="_blank" rel="noreferrer">{credit.license}</a> : credit.license}
-    </figcaption>}
+    {credit && <details className="photo-details">
+      <summary aria-label="Photo details" title="Photo details">i</summary>
+      <div className="photo-credit">
+        <p>Catalog photo. Appearance may vary.</p>
+        <a href={credit.source_url} target="_blank" rel="noreferrer">{credit.author || "Wikimedia Commons"}</a>
+        {" · "}{credit.license_url ? <a href={credit.license_url} target="_blank" rel="noreferrer">{credit.license}</a> : credit.license}
+        {bundled?.image_url === source && <small>Resized and converted to WebP.</small>}
+      </div>
+    </details>}
   </figure>;
 }

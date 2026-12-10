@@ -24,6 +24,7 @@ export type Facts = {
   mpge_combined?: number | null;
   epa_vehicle_id?: number | null;
   photo_url?: string | null;
+  uploaded_photo?: string | null;
   catalog_photo?: CatalogPhoto | null;
   cargo_cubic_feet?: number | null;
   features?: string[];

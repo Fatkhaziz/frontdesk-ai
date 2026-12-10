@@ -64,7 +64,7 @@ const fields: [keyof Facts, string][] = [
 function fact(f: Facts, key: keyof Facts) {
   const v = f[key];
   return v === null || v === undefined || (Array.isArray(v) && !v.length)
-    ? "Not provided"
+    ? "—"
     : key === "price"
       ? money(Number(v))
       : Array.isArray(v)
@@ -516,25 +516,21 @@ export default function PublicShop({
                       <span
                         className={
                           "badge " +
-                          (!l.facts.synthetic && l.facts.availability === "available" ? "green" : "")
+                          (l.facts.availability === "available" ? "green" : "")
                         }
                       >
-                        {l.facts.synthetic ? "Sample listing" : l.facts.availability}
+                        {l.facts.availability}
                       </span>
                       <h3>{vehicleName(l.facts)}</h3>
                       <p className="card-price">{money(l.facts.price)}</p>
                       <p>
-                        {l.facts.mileage.toLocaleString()} miles ·{" "}
-                        {l.facts.seats
-                          ? l.facts.seats + " seats"
-                          : "Seats not provided"}
+                        {l.facts.mileage.toLocaleString()} miles
+                        {l.facts.seats ? " · " + l.facts.seats + " seats" : ""}
                       </p>
                       <p className="muted">
-                        {l.facts.fuel_type?.replaceAll("_", " ") ||
-                          "Fuel type not provided"}{" "}
-                        ·{" "}
-                        {l.facts.drivetrain?.toUpperCase() ||
-                          "Drivetrain not provided"}
+                        {[l.facts.fuel_type?.replaceAll("_", " "), l.facts.drivetrain?.toUpperCase(),
+                          l.facts.mpg_combined ? l.facts.mpg_combined + " MPG" : null,
+                          l.facts.mpge_combined ? l.facts.mpge_combined + " MPGe" : null].filter(Boolean).join(" · ")}
                       </p>
                       {matches !== null && (
                         <span
@@ -610,7 +606,7 @@ export default function PublicShop({
                 <>
                   <div className="table-scroll">
                     <table className="comparison-table">
-                      <caption>Owner-approved vehicle specifications</caption>
+                      <caption>Owner-approved vehicle specifications. A dash means the dealership has not supplied that detail.</caption>
                       <thead>
                         <tr>
                           <th scope="col">Specification</th>
@@ -629,7 +625,7 @@ export default function PublicShop({
                         </tr>
                       </thead>
                       <tbody>
-                        {fields.map(([key, label]) => (
+                        {fields.filter(([key]) => chosen.some((listing) => fact(listing.facts, key) !== "—")).map(([key, label]) => (
                           <tr key={key}>
                             <th scope="row">{label}</th>
                             {chosen.map((l) => (

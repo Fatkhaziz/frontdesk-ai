@@ -249,4 +249,47 @@ class Workflow(unittest.TestCase):
   self.assertEqual(rows[0]['message'],'Second question')
   self.assertEqual(rows[0]['vehicle_name'],'2022 Toyota Camry')
 
+
+ def test_uploaded_photo_persists_and_follows_publication(self):
+  import base64
+  from backend.shopping import catalog, source_list
+  image='data:image/jpeg;base64,'+base64.b64encode(b'\xff\xd8\xffphoto-test\xff\xd9').decode()
+  created=self.client.post('/api/listings',json={'facts':{**self.facts,'uploaded_photo':image}})
+  self.assertEqual(created.status_code,201,created.text)
+  lid=created.json()['id']
+  self.assertEqual(self.client.get('/api/listings/'+lid).json()['facts']['uploaded_photo'],image)
+  self.assertEqual(self.client.get('/api/public/'+lid).status_code,404)
+  self.assertEqual(self.publish(lid).status_code,200)
+  self.assertEqual(self.client.get('/api/public/'+lid).json()['facts']['uploaded_photo'],image)
+  self.assertNotIn(image,str(source_list(catalog('a'))))
+  self.assertEqual(self.client.patch('/api/listings/'+lid,json={'facts':self.facts,'description':'Photo removed privately','expected_revision':1}).status_code,200)
+  self.assertEqual(self.client.get('/api/public/'+lid).json()['facts']['uploaded_photo'],image)
+  self.assertEqual(self.publish(lid,2).status_code,200)
+  self.assertIsNone(self.client.get('/api/public/'+lid).json()['facts']['uploaded_photo'])
+  bad=self.client.post('/api/listings',json={'facts':{**self.facts,'uploaded_photo':'data:image/svg+xml;base64,PHN2Zz4='}})
+  self.assertEqual(bad.status_code,422)
+
+ def test_sample_cleanup_fills_legacy_specs_and_unpublishes_only_duplicate_samples(self):
+  from scripts.tidy_inventory import tidy
+  with connect() as connection:
+   execute(connection, 'INSERT INTO memberships VALUES(%s,%s,%s,TRUE)', ('owner-a','a','owner'))
+  legacy={**self.facts,'price':2350000,'mileage':42000}
+  for _ in range(2):
+   response=self.client.post('/api/listings',json={'facts':legacy,'description':'2022 Toyota Camry with 42,000 miles. Available for $23,500 USD.'})
+   self.assertEqual(self.publish(response.json()['id']).status_code,200)
+  # An ordinary owner record with a different description remains independent.
+  ordinary=self.client.post('/api/listings',json={'facts':{**legacy,'price':2360000},'description':'Owner-entered stock vehicle.'}).json()['id']
+  self.publish(ordinary)
+  duplicate=self.client.post('/api/listings',json={'facts':legacy,'description':'Earlier copy of the class Camry.'}).json()['id']
+  self.publish(duplicate)
+  with patch('scripts.tidy_inventory.PRIMARY_BUSINESS_ID','a'), patch('scripts.tidy_inventory.BUSINESS_ID','b'):
+   self.assertEqual(tidy(),{'filled':2,'unpublished_duplicates':2})
+   self.assertEqual(tidy(),{'filled':0,'unpublished_duplicates':0})
+  self.assertEqual(self.client.get('/api/public/'+ordinary).status_code,200)
+  listings=self.client.get('/api/shop/a').json()['listings']
+  samples=[listing for listing in listings if listing['facts'].get('synthetic')]
+  self.assertEqual(len(samples),1)
+  self.assertEqual(samples[0]['facts']['model'],'Camry LE')
+  self.assertEqual(samples[0]['facts']['mpg_combined'],32)
+
 if __name__=='__main__': unittest.main()
