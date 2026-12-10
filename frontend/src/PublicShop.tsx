@@ -32,6 +32,7 @@ type Preferences = {
   drivetrain: string;
   priorities: string[];
   required_features: string[];
+  shopping_notes?: string[];
 };
 const defaults: Preferences = {
   budget_cents: null,
@@ -43,6 +44,7 @@ const defaults: Preferences = {
   drivetrain: "any",
   priorities: [],
   required_features: [],
+  shopping_notes: [],
 };
 const fields: [keyof Facts, string][] = [
   ["price", "Vehicle price"],
@@ -215,7 +217,7 @@ export default function PublicShop({
       setPendingQuestion(message);
       setChatError(null);
       try {
-        const history = messages.slice(-4).flatMap((turn) => [
+        const history = messages.slice(-8).flatMap((turn) => [
           { role: "user", content: turn.question },
           { role: "assistant", content: (turn.answer + " " + (turn.follow_up || "")).slice(0, 1600) },
         ]);

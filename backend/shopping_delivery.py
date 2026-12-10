@@ -159,11 +159,14 @@ def validate_general_advice(result, data, body, sources):
     follow_up = result['follow_up']
     if not isinstance(follow_up, str):
         raise Rejection('shape', 'answer', 'follow_up')
-    allowed_years = set(re.findall(r'\b(?:19|20)\d{2}\b', body.message))
-    opinion = re.sub(r'\b(?:19|20)\d{2}\b',
-                     lambda match: '' if match.group() in allowed_years else match.group(),
-                     answer + ' ' + follow_up)
-    if number_values(opinion) or money_values(answer + ' ' + follow_up):
+    # User-stated numbers and exact model names remain usable in a conversation.
+    # Unsourced prices and numerical specifications still need inventory evidence.
+    user_text = ' '.join([body.message, *[turn.content for turn in body.history if turn.role == 'user'],
+                          *body.preferences.shopping_notes])
+    opinion = answer + ' ' + follow_up
+    for token in re.findall(r'\b(?=[A-Za-z0-9-]*[A-Za-z])(?=[A-Za-z0-9-]*\d)[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\b', user_text):
+        opinion = re.sub(r'(?<!\w)' + re.escape(token) + r'(?!\w)', '', opinion, flags=re.I)
+    if number_values(opinion) - number_values(user_text) or money_values(opinion) - money_values(user_text):
         raise Rejection('claims', 'unsupported_number', 'answer')
     if re.search(r'\b(?:in stock|we (?:have|offer|sell|charge)|available here|our (?:stock|price|warranty))\b', opinion, re.I):
         raise Rejection('claims', 'unsupported_guarantee', 'answer')

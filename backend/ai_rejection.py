@@ -9,7 +9,7 @@ REASONS = {'provider_timeout', 'provider_rate_limit', 'provider_http_error', 'pr
            'stale_source', 'question_shape', 'question_length', 'questions', 'internal_error'}
 FIELDS = {'answer', 'follow_up', 'preferences', 'source_ids', 'recommended_ids', 'questions',
           'budget_cents', 'budget_kind', 'min_seats', 'max_mileage', 'body_style', 'fuel_type',
-          'drivetrain', 'priorities', 'required_features'}
+          'drivetrain', 'priorities', 'required_features', 'shopping_notes'}
 
 
 class Rejection(ValueError):
