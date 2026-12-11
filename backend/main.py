@@ -283,7 +283,7 @@ def serialize(row):
 
 @app.get('/health')
 def health():
-    return {'status':'running', 'showcase_validation_version':8}
+    return {'status':'running', 'showcase_validation_version':8, 'chat_history_phone_filter':2}
 
 @app.get('/api/config')
 def config():

@@ -66,7 +66,19 @@ def input_bytes(business_id, profile, question):
 def safe_question(question):
     # Do not forward customer contact details or credential-bearing questions.
     # This rejects rather than trying to infer consent or redact arbitrary secrets.
-    return not re.search(r'@|\b(?:bearer|password|api[ _-]?key|secret|token)\b|(?:\+?\d[\d ()+.-]{6,}\d)|\b(?:sk-|xai-)[\w-]+', question, re.I)
+    if re.search(r'@|\b(?:bearer|password|api[ _-]?key|secret|token)\b|\b(?:sk-|xai-)[\w-]+', question, re.I):
+        return False
+    # Match common phone formats. In particular, a full stop followed by
+    # whitespace in "47. 2022 Honda" is punctuation, not a phone separator.
+    phone = (
+        r'(?<![\w$.])(?:'
+        r'(?:\+?1[ .-]?)?(?:\(\d{3}\)[ -]?|\d{3}[ .-])\d{3}[ .-]\d{4}'
+        r'|\+\d(?:[ -]?\d){6,14}'
+        r'|\d{10,15}'
+        r'|\d{3}-\d{4}'
+        r')(?![\w.,]\d|\w)'
+    )
+    return not re.search(phone, question)
 
 
 def validate_result(result, business_id, revision, sources):
