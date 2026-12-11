@@ -63,9 +63,12 @@ This changes the existing ledger phase, without granting new credit or clearing 
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m scripts.evaluate_shopping --output /tmp/frontdesk-shopping-evaluation.json
 npm test --prefix frontend
 npm run build --prefix frontend
 ```
+
+The [Phase 2 hardening notes](docs/phase-2-hardening.md) describe source-bound inventory assertions, failure recovery, visitor throttling and concurrency checks. The frozen offline evaluation replays 30 shopper conversations with mocked completions; it does not score live model quality.
 
 The [verification workflow](https://github.com/Fatkhaziz/frontdesk-ai/actions) checks Python 3.9/3.12, a disposable PostgreSQL upgrade preserving legacy records, and rendered desktop/mobile workflows with simulated Auth/Grok. CI does not establish real sign-in, live inference quality or production readiness.
 
@@ -73,7 +76,7 @@ The actual model call is `provider_call` in `backend/showcase_ai.py`. Newer evid
 
 ## Final-system scope
 
-Four roles and departments, resource bookings, phone reception, reminders, subscription sandbox, full dealership operations and complete salon/studio workflows remain the spring plan. Current table access is restricted through backend checks and revoked browser-role grants; RLS policies, enforced MFA, retention jobs and public rate limiting are not claimed implemented. SQLite is an isolated test adapter, not the deployment database. The current Mac application host will be replaced by a hosted HTTPS service; Grok and Supabase are already external services.
+Four roles and departments, resource bookings, phone reception, reminders, subscription sandbox, full dealership operations and complete salon/studio workflows remain the spring plan. Current table access is restricted through backend checks and revoked browser-role grants; RLS policies, enforced MFA and retention jobs are not claimed implemented. Public question/chat and inquiry requests now have shared visitor quotas; see [Phase 2 hardening](docs/phase-2-hardening.md) for limits, migration requirements and verification boundaries. SQLite is an isolated test adapter, not the deployment database. The current Mac application host will be replaced by a hosted HTTPS service; Grok and Supabase are already external services.
 
 ### Add a vehicle from the catalog
 

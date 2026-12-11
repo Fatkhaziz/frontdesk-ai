@@ -226,3 +226,8 @@ The shopping request uses compact source aliases S1, S2 and so on. Grok returns 
 The browser sends one POST to /api/shop/{business_id}/assist for each explicit Send to AI action. The reply includes the comparison snapshot, so a second comparison request cannot hide a paid reply. Recent accepted dialogue and preferences remain in React memory while the customer page stays open. Refreshing clears that thread. The current UI has no conversation download control or database chat-history feature. Supabase retains safe request/source metadata and separately consented inquiries.
 
 Verified automated evidence: https://github.com/Fatkhaziz/frontdesk-ai/actions/runs/45940859405 ran 97 backend tests on Python 3.9/3.12, 13 frontend tests, a production build, an isolated PostgreSQL upgrade and three rendered Chromium workflows. Auth and Grok were simulated in those application checks. Earlier configured-Mac evidence establishes real provider completions and owner question suggestions; later shopping attempts were rejected by application validation. The latest paragraph-delivery implementation still requires an accepted real customer first turn and follow-up on the configured Mac. No new live success is asserted by this document update.
+
+
+## Phase 2 reliability update
+
+[Phase 2 hardening](phase-2-hardening.md) documents additive migration 007, shared anonymous request quotas, source-bound shopping claims, scoped preference changes, publication-safe factual fallbacks and PostgreSQL concurrency regressions. It supersedes earlier statements that public rate limiting is entirely unimplemented. Spending settings and migrations 001–006 remain unchanged. Natural-language validation remains bounded; offline mocked conversations do not establish live model quality.
