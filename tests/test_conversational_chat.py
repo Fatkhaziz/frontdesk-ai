@@ -47,3 +47,16 @@ class ConversationalChat(unittest.TestCase):
             r=self.client.post('/api/shop/b/assist',json={'message':'Which car?','selected_ids':self.ids,'conversational':True})
         self.assertEqual(r.status_code,404)
         p.assert_not_called()
+
+    def test_legacy_tokens_resolve_and_unknown_citation_paragraph_is_withheld(self):
+        from backend.shopping import catalog,source_list,ShoppingQuestion
+        from backend.conversational_chat import validate_conversation
+        data=catalog('a');sources=source_list(data)
+        n=next(i+1 for i,s in enumerate(sources) if s['id'].endswith(':price'))
+        result={'answer':[{'text':'The listed price is [[S'+str(n)+']].','source_ids':[]},
+                          {'text':'An unverified warranty [[S9999]].','source_ids':[]}],
+                'follow_up':'','source_ids':[],'recommended_ids':[]}
+        reply=validate_conversation(result,data,ShoppingQuestion(message='Help me choose'),sources)
+        self.assertNotIn('[[',reply['answer'])
+        self.assertNotIn('warranty',reply['answer'])
+        self.assertEqual(reply['answer_mode'],'partial_ai_explanation')
