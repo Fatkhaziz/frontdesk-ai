@@ -19,7 +19,7 @@ def normalize_sources(result, sources):
     aliases = {f'S{i + 1}': s for i, s in enumerate(sources)}
     allowed = {s['id']: s for s in sources}
     refs = result['source_ids']
-    if not isinstance(refs, list) or len(refs) > 30 or any(not isinstance(r, str) for r in refs):
+    if not isinstance(refs, list) or len(refs) > max(30, len(sources)) or any(not isinstance(r, str) for r in refs):
         raise Rejection('sources', 'sources', 'source_ids')
     refs = [aliases[r]['id'] if r in aliases else r for r in refs]
     if any(r not in allowed for r in refs):

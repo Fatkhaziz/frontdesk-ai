@@ -36,6 +36,18 @@ def check_inventory_claims(text, data, refs, allowed, output_field):
         f=car['facts']
         for name in (f"{f['year']} {f['make']} {f['model']}",f"{f['make']} {f['model']}",f"{f['year']} {f['model']}", f['model']):
             aliases.setdefault(name.casefold(),set()).add(car['id'])
+    # Models are often shortened conversationally (Civic Hatchback EX -> Civic).
+    # Only register prefixes identifying exactly one selected listing.
+    prefixes={}
+    for car in cars:
+        f=car['facts']; words=f['model'].split()
+        for length in range(1,len(words)):
+            short=' '.join(words[:length])
+            for name in (short, f"{f['make']} {short}", f"{f['year']} {f['make']} {short}"):
+                prefixes.setdefault(name.casefold(),set()).add(car['id'])
+    for name, identities in prefixes.items():
+        if len(identities)==1 and name not in aliases:
+            aliases[name]=identities
     pattern=re.compile(r'(?<!\w)(?:'+'|'.join(re.escape(a) for a in sorted(aliases,key=len,reverse=True))+r')(?!\w)',re.I)
     inventory={c['id']:c for c in cars}
     resolved=list(refs)
@@ -65,7 +77,12 @@ def check_inventory_claims(text, data, refs, allowed, output_field):
         chunks=[]
         if names:
             if names[0].start():
-                chunks.append((aliases[names[0].group().casefold()],sentence[:names[0].start()]))
+                prefix=sentence[:names[0].start()]
+                # A leading pronoun refers backwards, not to the comparison
+                # target named later in this sentence.
+                subjects=(previous_subjects if re.match(r'\s*(?:it|its|this (?:car|vehicle|model))\b',prefix,re.I)
+                          else aliases[names[0].group().casefold()])
+                chunks.append((subjects,prefix))
             for i,name in enumerate(names):
                 subjects=aliases[name.group().casefold()]
                 if chunks and re.fullmatch(r'\s*(?:,\s*)?(?:and|or)\s+(?:the\s+)?',chunks[-1][1],re.I):

@@ -353,7 +353,7 @@ def validate_answer(result, data, body, sources):
     if any(note.casefold() not in saved_notes and note.casefold() not in user_context for note in prefs.shopping_notes):
         raise Rejection('preferences', 'invented_preference', 'shopping_notes')
     refs, ids = result['source_ids'], result['recommended_ids']
-    if not isinstance(refs, list) or len(refs) > 30 or any(not isinstance(x, str) for x in refs) or len(set(refs)) != len(refs):
+    if not isinstance(refs, list) or len(refs) > max(30, len(sources)) or any(not isinstance(x, str) for x in refs) or len(set(refs)) != len(refs):
         raise Rejection('sources', 'sources', 'source_ids')
     allowed = {s['id']: s for s in sources}
     if any(r not in allowed for r in refs):
