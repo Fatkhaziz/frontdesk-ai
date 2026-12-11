@@ -48,7 +48,9 @@ def main():
         # Mock boundary consumes the same explicitly labeled dollar payload as
         # xAI; convert back only for the backend's integer-cent helper here.
         inventory=[{**l,'facts':{**l['facts'],'price':round(float(l['facts']['price_usd'])*100)}} for l in payload['inventory']]
-        matches=[l for l in inventory if eligible(l,prefs)]
+        # The fixture calls its pick "lower-priced"; its subject must actually
+        # be the least expensive match, independent of random listing IDs.
+        matches=sorted((l for l in inventory if eligible(l,prefs)), key=lambda l:l['facts']['price'])
         lid=matches[0]['id'] if matches else payload['inventory'][0]['id']
         source=next(s for s in payload['sources'] if s['listing_id']==lid and s['label'].endswith(' · price'))
         policy=next((s for s in payload['sources'] if not s.get('value_text')),None)

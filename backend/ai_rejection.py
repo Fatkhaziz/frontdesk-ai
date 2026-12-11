@@ -5,7 +5,7 @@ REASONS = {'provider_timeout', 'provider_rate_limit', 'provider_http_error', 'pr
            'invalid_preferences', 'sources', 'unapproved_source', 'recommendations',
            'hard_constraint', 'unselected_recommendation', 'uncited_recommendation',
            'invented_preference', 'missing_explicit_requirement', 'removed_constraint', 'invented_feature_requirement',
-           'removed_feature_requirement', 'unsupported_number', 'unsupported_guarantee',
+           'removed_feature_requirement', 'unsupported_number', 'unsupported_guarantee', 'unsupported_fact',
            'stale_source', 'question_shape', 'question_length', 'questions', 'internal_error'}
 FIELDS = {'answer', 'follow_up', 'preferences', 'source_ids', 'recommended_ids', 'questions',
           'budget_cents', 'budget_kind', 'min_seats', 'max_mileage', 'body_style', 'fuel_type',
