@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from .ai import now
 from .db import connect, execute
+from .public_limits import public_rate_limit
 
 
 class Strict(BaseModel):
@@ -186,7 +187,7 @@ def create_router(identity, owner):
         with connect() as c:
             return public_profile(c, business_id)
 
-    @router.post('/api/public/businesses/{business_id}/questions')
+    @router.post('/api/public/businesses/{business_id}/questions', dependencies=[Depends(public_rate_limit)])
     def answer(business_id: str, body: BusinessQuestion, request: Request):
         from .business_qa import answer_question
         with connect() as c:
@@ -196,7 +197,7 @@ def create_router(identity, owner):
                 return public_profile(c, business_id)
         return answer_question(business_id, profile, body.question, request.state.request_id, current)
 
-    @router.post('/api/public/businesses/{business_id}/inquiries', status_code=201)
+    @router.post('/api/public/businesses/{business_id}/inquiries', status_code=201, dependencies=[Depends(public_rate_limit)])
     def submit_inquiry(business_id: str, body: BusinessInquiry):
         answers = json.dumps(body.answers, sort_keys=True)
         key = str(body.request_key)

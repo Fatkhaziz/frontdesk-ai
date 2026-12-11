@@ -7,6 +7,7 @@ import time
 import traceback
 import uuid
 from datetime import datetime
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal, Optional
 from urllib.parse import urlsplit
@@ -17,13 +18,22 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 from .db import connect, execute
-from .config import supabase_config, question_mode, ai_enabled
+from .config import supabase_config, question_mode, ai_enabled, public_quota_settings
 from .ai import call_ai, now
 from .demo import fields_for_question
 from .errors import error_category
 from .business import create_router, format_inquiry
+from .public_limits import public_rate_limit
+from .request_body import BoundedRequestBody
 
-app = FastAPI(title='FrontDesk AI feasibility demo')
+@asynccontextmanager
+async def lifespan(app):
+    public_quota_settings()  # Refuse invalid quotas before accepting requests.
+    yield
+
+
+app = FastAPI(title='FrontDesk AI feasibility demo', lifespan=lifespan)
+app.add_middleware(BoundedRequestBody)
 log = logging.getLogger('frontdesk')
 logging.basicConfig(level=logging.INFO)
 logging.getLogger('httpx').setLevel(logging.WARNING)
@@ -47,6 +57,12 @@ async def trace(request: Request, next_handler):
         response = JSONResponse({'detail':'Service unavailable; check configuration', 'request_id':rid}, status_code=503)
     response.headers['X-Request-ID'] = rid
     response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['Referrer-Policy'] = 'no-referrer'
+    response.headers['Content-Security-Policy'] = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+    if request.url.scheme == 'https':
+        response.headers['Strict-Transport-Security'] = 'max-age=31536000'
     log.info('request_id=%s method=%s route=%s status=%s duration_ms=%d', rid, request.method, request.scope.get('route').path if request.scope.get('route') else 'unmatched', response.status_code, (time.monotonic()-start)*1000)
     return response
 
@@ -248,12 +264,14 @@ class Status(Strict):
     status: Literal['open','pending','resolved']
 
 
-def record(c, lid, member=None, public=False):
+def record(c, lid, member=None, public=False, lock=False):
     sql, args = 'SELECT * FROM listings WHERE id=%s', [lid]
     if member:
         sql += ' AND business_id=%s'; args.append(member['business_id'])
     if public:
         sql += ' AND published IS NOT NULL'
+    if lock and not c.__class__.__module__.startswith('sqlite3'):
+        sql += ' FOR UPDATE'
     row = execute(c, sql, args).fetchone()
     if not row:
         raise HTTPException(404, 'Listing not found')
@@ -336,7 +354,12 @@ def delete_listing(lid: str, m=Depends(owner)):
 @app.post('/api/listings/{lid}/publish')
 def publish(lid:str,body:Approval,m=Depends(owner)):
     with connect() as c:
-        row = record(c,lid,m)
+        suffix = '' if c.__class__.__module__.startswith('sqlite3') else ' FOR UPDATE'
+        row = execute(c, 'SELECT * FROM listings WHERE id=%s AND business_id=%s' + suffix, (lid, m['business_id'])).fetchone()
+        if not row:
+            raise HTTPException(404, 'Listing not found')
+        if row['revision'] != body.expected_revision:
+            raise HTTPException(409, 'Stale approval; reload and review')
         snapshot = json.dumps({'facts':json.loads(row['facts']),'description':row['description']})
         r = execute(c,'UPDATE listings SET published=%s,published_revision=revision,approved_revision=revision,approved_by=%s WHERE id=%s AND business_id=%s AND revision=%s RETURNING id',(snapshot,m['subject'],lid,m['business_id'],body.expected_revision)).fetchone()
         if not r: raise HTTPException(409,'Stale approval; reload and review')
@@ -348,7 +371,7 @@ def publish(lid:str,body:Approval,m=Depends(owner)):
 def unpublish(lid:str,m=Depends(owner)):
     with connect() as c:
         record(c,lid,m)
-        execute(c,'UPDATE listings SET published=NULL,published_revision=NULL WHERE id=%s',(lid,))
+        execute(c,'UPDATE listings SET published=NULL,published_revision=NULL WHERE id=%s AND business_id=%s',(lid,m['business_id']))
     return {'unpublished':True}
 
 @app.get('/api/public/{lid}')
@@ -361,7 +384,7 @@ def public(lid:str):
     return {**json.loads(row['published']), 'revision':row['published_revision'],
             'shop_url':'/shop/'+row['business_id'], 'business_name':profile.get('name') or business['name']}
 
-@app.post('/api/public/{lid}/questions')
+@app.post('/api/public/{lid}/questions', dependencies=[Depends(public_rate_limit)])
 def question(lid:str,body:Question):
     with connect() as c: row=record(c,lid,public=True)
     mode=question_mode()
@@ -387,16 +410,21 @@ def question(lid:str,body:Question):
     answers={'price':f"The price is ${facts['price']/100:,.2f} USD.",'mileage':f"The mileage is {facts['mileage']:,} miles."}
     return {'handoff':False,'answer':' '.join(answers[f] for f in dict.fromkeys(fields)),'revision':current['revision'],'mode':mode}
 
-@app.post('/api/public/{lid}/inquiries',status_code=201)
+@app.post('/api/public/{lid}/inquiries',status_code=201, dependencies=[Depends(public_rate_limit)])
 def inquiry(lid:str,body:Inquiry):
     with connect() as c:
-        row=record(c,lid,public=True)
+        row=record(c,lid,public=True,lock=True)
         existing=execute(c,'SELECT * FROM inquiries WHERE business_id=%s AND request_key=%s',(row['business_id'],str(body.request_key))).fetchone()
         if existing:
             if existing['listing_id'] != lid or existing['message'] != body.message or existing['contact'] != body.contact: raise HTTPException(409,'Request key already used')
             return {'id':existing['id'],'status':existing['status']}
         iid=str(uuid.uuid4())
-        execute(c,'INSERT INTO inquiries VALUES(%s,%s,%s,%s,%s,%s,%s,%s)',(iid,row['business_id'],lid,str(body.request_key),body.contact,body.message,'open',now()))
+        inserted=execute(c,'INSERT INTO inquiries VALUES(%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(business_id,request_key) DO NOTHING RETURNING id',(iid,row['business_id'],lid,str(body.request_key),body.contact,body.message,'open',now())).fetchone()
+        if not inserted:
+            prior=execute(c,'SELECT * FROM inquiries WHERE business_id=%s AND request_key=%s',(row['business_id'],str(body.request_key))).fetchone()
+            if (prior['listing_id'], prior['message'], prior['contact']) != (lid, body.message, body.contact):
+                raise HTTPException(409,'Request key already used')
+            return {'id':prior['id'],'status':prior['status']}
     return {'id':iid,'status':'open'}
 
 @app.get('/api/inquiries')

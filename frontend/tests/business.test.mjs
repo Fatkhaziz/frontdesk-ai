@@ -131,3 +131,26 @@ test('business Q&A shows mode, published evidence and handoff without submitting
   assert.equal(field('Message').value, 'How long would a portrait take?');
   await act(async () => root.render(null));
 });
+
+test('inquiry edits get a new retry key and controls cannot change during a save',async()=>{
+ const profile={...exampleProfile('Test Motors','dealership'),revision:1};
+ let finish;const calls=[];
+ const api=async(path,method,body)=>{
+  if(!method)return profile;
+  calls.push(body);
+  return new Promise((resolve,reject)=>{finish={resolve,reject};});
+ };
+ await act(async()=>root.render(h(PublicBusiness,{key:'busy-save',id:'a',api})));
+ await fill(field('Message'),'First details');await fill(field('Your email or phone'),'test@example.invalid');
+ const form=field('Message').closest('form');
+ await submit(form);
+ assert.equal(field('Message').matches(':disabled'),true);
+ assert.equal(field('Your email or phone').matches(':disabled'),true);
+ await act(async()=>finish.reject(Error('Synthetic failure')));
+ assert.equal(field('Message').value,'First details');
+ await fill(field('Message'),'Corrected details');
+ await submit(form);
+ assert.notEqual(calls[0].request_key,calls[1].request_key);
+ await act(async()=>finish.resolve({id:'saved'}));
+ assert.equal(field('Message').value,'');
+});

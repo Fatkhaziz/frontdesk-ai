@@ -22,6 +22,7 @@ type Props = {
   run: Run;
   busy: boolean;
   aiEnabled: boolean;
+  isOwner: boolean;
   refresh: () => Promise<void>;
   onSaved: (c: Car) => void;
   onDeleted: () => void;
@@ -35,6 +36,7 @@ export default function ListingEditor({
   run,
   busy,
   aiEnabled,
+  isOwner,
   refresh,
   onSaved,
   onDeleted,
@@ -478,6 +480,7 @@ export default function ListingEditor({
         <h3>
           <span className="step">3</span>Review and publish
         </h3>
+        {!isOwner && <p className="notice">A business owner must review, publish or unpublish listings.</p>}
         {car ? (
           <>
             <p>
@@ -510,7 +513,7 @@ export default function ListingEditor({
               <input
                 type="checkbox"
                 checked={approved}
-                disabled={busy || dirty}
+                disabled={busy || dirty || !isOwner}
                 onChange={(e) => setApproved(e.target.checked)}
               />
               I reviewed the saved revision and approve these facts and
@@ -519,7 +522,7 @@ export default function ListingEditor({
             <div className="actions">
               <button
                 className="primary"
-                disabled={busy || dirty || !approved}
+                disabled={busy || dirty || !approved || !isOwner}
                 onClick={() =>
                   run(async () => {
                     await api("/listings/" + car.id + "/publish", "POST", {
@@ -565,7 +568,7 @@ export default function ListingEditor({
           <div className="actions">
             {car.published_revision !== null && (
               <button
-                disabled={busy}
+                disabled={busy || !isOwner}
                 onClick={() =>
                   run(async () => {
                     await api("/listings/" + car.id + "/unpublish", "POST");
@@ -580,7 +583,7 @@ export default function ListingEditor({
             )}
             <button
               className="danger"
-              disabled={busy}
+              disabled={busy || !isOwner}
               onClick={() => {
                 if (
                   window.confirm(

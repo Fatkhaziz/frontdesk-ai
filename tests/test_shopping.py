@@ -17,6 +17,10 @@ from backend.shopping import Preferences, source_list, catalog
 
 class Shopping(unittest.TestCase):
     def setUp(self):
+        # AI contract tests keep their original assertions; quotas have their
+        # own regression suite using the real production policy and database.
+        self.rate_policy = patch.dict('backend.public_limits.POLICIES', {'ai': ((60, 1000),), 'inquiry': ((60, 1000),)})
+        self.rate_policy.start()
         self.tmp = tempfile.TemporaryDirectory()
         self.env = patch.dict(os.environ, {'TESTING': '1', 'DATABASE_URL': 'sqlite:///' + self.tmp.name + '/test.db',
                          'QUESTION_MODE': 'ai', 'XAI_API_KEY': 'mock-secret-never-log', 'XAI_MODEL': 'mock-model', 'AI_CALL_LIMIT': '30'})
@@ -40,6 +44,7 @@ class Shopping(unittest.TestCase):
             self.assertEqual(self.client.post('/api/listings/'+lid+'/publish',json={'expected_revision':1,'confirm_approval':True}).status_code,200)
 
     def tearDown(self):
+        self.rate_policy.stop()
         app.dependency_overrides.clear();self.env.stop();self.tmp.cleanup()
 
     def result(self, **changes):

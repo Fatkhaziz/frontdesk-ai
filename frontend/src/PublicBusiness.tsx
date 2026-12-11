@@ -194,6 +194,7 @@ export default function PublicBusiness({ id, api }: { id: string; api: Api }) {
                 <h2>Send an inquiry</h2>
                 <p>Choose a service and share details for staff follow-up.</p>
                 <form onSubmit={submit}>
+                  <fieldset disabled={busy}>
                   <label>
                     Service
                     <select
@@ -227,6 +228,7 @@ export default function PublicBusiness({ id, api }: { id: string; api: Api }) {
                             next[q.id] = e.target.value;
                           else delete next[q.id];
                           setAnswers(next);
+                          requestKey.current = crypto.randomUUID();
                         }}
                       />
                     </label>
@@ -237,7 +239,7 @@ export default function PublicBusiness({ id, api }: { id: string; api: Api }) {
                       required
                       maxLength={1000}
                       value={message}
-                      onChange={(e) => setMessage(e.target.value)}
+                      onChange={(e) => { setMessage(e.target.value); requestKey.current = crypto.randomUUID(); }}
                     />
                   </label>
                   <label>
@@ -247,7 +249,7 @@ export default function PublicBusiness({ id, api }: { id: string; api: Api }) {
                       minLength={3}
                       maxLength={300}
                       value={contact}
-                      onChange={(e) => setContact(e.target.value)}
+                      onChange={(e) => { setContact(e.target.value); requestKey.current = crypto.randomUUID(); }}
                     />
                   </label>
                   <small>
@@ -257,6 +259,7 @@ export default function PublicBusiness({ id, api }: { id: string; api: Api }) {
                   <button className="primary" disabled={busy}>
                     {busy ? "Saving…" : "Send inquiry to staff"}
                   </button>
+                  </fieldset>
                 </form>
                 {notice && (
                   <p className="notice success" role="status">

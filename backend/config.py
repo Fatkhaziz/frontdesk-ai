@@ -1,5 +1,46 @@
 """Runtime public configuration; database and provider secrets never leave backend."""
 import os
+import re
+
+
+DEFAULT_PUBLIC_QUOTAS = {
+    'ai': ((60, 4), (3600, 8), (86400, 24)),
+    'inquiry': ((60, 5), (3600, 20)),
+}
+PUBLIC_QUOTA_SETTINGS = {
+    ('ai', 60): ('FRONTDESK_CHAT_PER_MINUTE', 120),
+    ('ai', 3600): ('FRONTDESK_CHAT_PER_HOUR', 2000),
+    ('ai', 86400): ('FRONTDESK_CHAT_PER_DAY', 10000),
+    ('inquiry', 60): ('FRONTDESK_INQUIRIES_PER_MINUTE', 60),
+    ('inquiry', 3600): ('FRONTDESK_INQUIRIES_PER_HOUR', 1000),
+}
+
+
+def public_quota_settings(defaults=None):
+    """Server-only fixed-window quotas; zero/unlimited and public overrides do not exist.
+
+    The internal defaults argument supports isolated contract-test policies.
+    Runtime callers use the production windows, which cannot be removed by env.
+    This function never reads or writes spending settings or database records.
+    """
+    result = {}
+    for operation, windows in (DEFAULT_PUBLIC_QUOTAS if defaults is None else defaults).items():
+        configured = []
+        for seconds, default in windows:
+            name, maximum = PUBLIC_QUOTA_SETTINGS[operation, seconds]
+            raw = os.getenv(name)
+            if raw is None:
+                value = default
+            else:
+                # Bound the representation before int() and never echo its contents.
+                if not re.fullmatch(r'[0-9]{1,5}', raw) or not 1 <= int(raw) <= maximum:
+                    raise RuntimeError(f'{name} must be an integer from 1 to {maximum}')
+                value = int(raw)
+            configured.append((seconds, value))
+        if any(left[1] > right[1] for left, right in zip(configured, configured[1:])):
+            raise RuntimeError(f'Public {operation} quotas must not decrease for longer windows')
+        result[operation] = tuple(configured)
+    return result
 
 
 def question_mode():

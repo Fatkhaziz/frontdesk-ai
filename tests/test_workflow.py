@@ -10,6 +10,8 @@ from backend.db import connect, execute
 
 class Workflow(unittest.TestCase):
  def setUp(self):
+  self.rate_policy=patch.dict('backend.public_limits.POLICIES',{'ai':((60,1000),),'inquiry':((60,1000),)})
+  self.rate_policy.start()
   self.env=patch.dict(os.environ,{'QUESTION_MODE':'ai','XAI_API_KEY':'test-only','XAI_MODEL':'test-only','DRAFT_AI_ENABLED':'1'})
   self.env.start()
   self.tmp=tempfile.TemporaryDirectory()
@@ -22,12 +24,14 @@ class Workflow(unittest.TestCase):
    c.executescript(Path('migrations/004_ai_interaction_evidence.sql').read_text().split('REVOKE')[0]+'COMMIT;')
    c.executescript(Path('migrations/005_shopping_assistant.sql').read_text().split('REVOKE')[0]+'COMMIT;')
    c.executescript(Path('migrations/006_ai_practice_budget.sql').read_text().split('REVOKE')[0]+'COMMIT;')
+   c.executescript(Path('migrations/007_public_request_limits.sql').read_text().split('REVOKE')[0]+'COMMIT;')
    for b in ['a','b']: execute(c,'INSERT INTO businesses VALUES(%s,%s)',(b,b))
   self.member={'subject':'owner-a','business_id':'a','role':'owner'}
   app.dependency_overrides[identity]=lambda:self.member
   self.client=TestClient(app)
   self.facts={'make':'Toyota','model':'Camry','year':2022,'price':2300000,'mileage':32000}
  def tearDown(self):
+  self.rate_policy.stop()
   app.dependency_overrides.clear(); self.tmp.cleanup(); self.env.stop()
  def create(self):
   r=self.client.post('/api/listings',json={'facts':self.facts,'description':'Reviewed Toyota listing'})

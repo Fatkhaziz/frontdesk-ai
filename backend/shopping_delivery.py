@@ -8,6 +8,7 @@ from .shopping import money_values, number_values, validate_answer
 def compact_sources(sources):
     aliases = {s['id']: f'S{i + 1}' for i, s in enumerate(sources)}
     return [{**{key: s[key] for key in ('label', 'text', 'listing_id', 'value_text')}, 'id': aliases[s['id']],
+             **{key:s[key] for key in ('vehicle_name','field') if key in s},
              **({'inputs': [aliases[i] for i in s['inputs']]} if s.get('inputs') else {})}
             for s in sources]
 
@@ -37,6 +38,9 @@ def render_source_values(result, sources):
             raise Rejection('shape', 'answer', field)
         def citation(match):
             inner = re.sub(r'^(?:sources?|refs?|citations?)\s*:\s*', '', match.group(1).strip(), flags=re.I)
+            statement = inner.startswith('fact:')
+            if statement:
+                inner = inner[5:]
             double = match.group(0).startswith('[[')
             if not double and not re.match(r'(?:S[0-9]|listing:|comparison:|knowledge:|profile:)', inner, re.I):
                 return match.group(0)
@@ -54,6 +58,12 @@ def render_source_values(result, sources):
             # bracket field reference is an approved value insertion. Knowledge
             # and policy sources have no scalar value and remain citations.
             if double and len(resolved) == 1 and resolved[0].get('value_text'):
+                if statement:
+                    source=resolved[0]
+                    if not source.get('vehicle_name') or not source.get('field'):
+                        raise Rejection('sources','unapproved_source',field)
+                    label=source['field'].replace('_',' ')
+                    return f"{source['vehicle_name']} — {label}: {source['value_text']}"
                 return resolved[0]['value_text']
             return ''
         rendered[field] = re.sub(r'\[\[?([^\[\]\n]{1,800})\]\]?', citation, result[field])
@@ -170,6 +180,8 @@ def validate_general_advice(result, data, body, sources):
         raise Rejection('claims', 'unsupported_number', 'answer')
     if re.search(r'\b(?:in stock|we (?:have|offer|sell|charge)|available here|our (?:stock|price|warranty))\b', opinion, re.I):
         raise Rejection('claims', 'unsupported_guarantee', 'answer')
+    from .inventory_claims import check_inventory_claims
+    check_inventory_claims(opinion, data, [], {}, 'answer')
     checked = validate_answer({**result, 'answer': 'General buying advice.', 'follow_up': ''}, data, body, sources)
     if len(follow_up) > 240:
         raise Rejection('shape', 'answer', 'follow_up')

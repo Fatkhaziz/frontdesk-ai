@@ -104,6 +104,17 @@ def run_ai(business, operation, request_id, sources, instruction, payload, valid
             application = 'accepted_with_limits'
         return {**result, 'task_id': task, 'request_id': request_id, 'mode': 'live_ai'}
     except Exception as exc:
+        # An error can occur before normal output validation/publication checks.
+        # Never let a provider outage or invalid JSON bypass source revocation.
+        try:
+            current = still_current()
+        except HTTPException as refresh_error:
+            if refresh_error.status_code not in (404, 409):
+                raise
+            current = False
+        if not current:
+            application = 'stale_source'
+            exc = Rejection('publication', 'stale_source')
         if isinstance(exc, Rejection):
             diagnostic = exc.diagnostic(sources)
         elif isinstance(exc, json.JSONDecodeError):
