@@ -28,12 +28,14 @@ def profile(name='Demo Motors', domain='dealership'):
 
 class BusinessReception(unittest.TestCase):
     def setUp(self):
+        self.rate_policy = patch.dict('backend.public_limits.POLICIES', {'ai': ((60, 1000),), 'inquiry': ((60, 1000),)})
+        self.rate_policy.start()
         self.tmp = tempfile.TemporaryDirectory()
         self.env = patch.dict(os.environ, {'TESTING': '1', 'QUESTION_MODE': 'demo', 'DRAFT_AI_ENABLED': '0', 'XAI_API_KEY': '', 'XAI_MODEL': '', 'DATABASE_URL': 'sqlite:///' + self.tmp.name + '/business.sqlite'})
         self.env.start()
         with connect() as c:
             c.executescript(Path('migrations/001_demo.sql').read_text().split('-- Application data')[0] + 'COMMIT;')
-            for filename in ['002_listing_ai_tasks.sql', '003_business_reception.sql', '004_ai_interaction_evidence.sql', '005_shopping_assistant.sql', '006_ai_practice_budget.sql']:
+            for filename in ['002_listing_ai_tasks.sql', '003_business_reception.sql', '004_ai_interaction_evidence.sql', '005_shopping_assistant.sql', '006_ai_practice_budget.sql', '007_public_request_limits.sql']:
                 c.executescript(Path('migrations', filename).read_text().split('REVOKE')[0] + 'COMMIT;')
             for business in ['a', 'b']:
                 execute(c, 'INSERT INTO businesses VALUES(%s,%s)', (business, business))
@@ -42,6 +44,7 @@ class BusinessReception(unittest.TestCase):
         self.client = TestClient(app)
 
     def tearDown(self):
+        self.rate_policy.stop()
         app.dependency_overrides.clear()
         self.env.stop()
         self.tmp.cleanup()

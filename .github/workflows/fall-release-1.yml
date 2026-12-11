@@ -56,6 +56,7 @@ jobs:
         run: |
           python -c "import os,psycopg; c=psycopg.connect(os.environ['DATABASE_URL'],autocommit=True); c.execute('CREATE ROLE anon'); c.execute('CREATE ROLE authenticated'); c.close()"
           FRONTDESK_EPHEMERAL_POSTGRES=1 python -m scripts.check_postgres
+          FRONTDESK_EPHEMERAL_POSTGRES=1 python -m scripts.check_postgres_concurrency
       - name: Rendered Chromium vehicle workflow with mocked Auth and AI
         run: python scripts/check-browser.py
       - name: Rendered dealership showcase with mocked Auth and AI
