@@ -59,6 +59,10 @@ bash scripts/launch-showcase.sh --presentation
 
 This changes the existing ledger phase, without granting new credit or clearing reservations.
 
+## PR #33 installation update
+
+The [activation and live verification guide](docs/pr-33-activation.md) contains server quota settings, a rehearsal profile, existing-installation migration/restart commands and separate provider/application/browser acceptance criteria. These are prepared steps, not a performed deployment.
+
 ## Verification
 
 ```bash

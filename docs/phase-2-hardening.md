@@ -23,6 +23,8 @@ Additive migration `007_public_request_limits.sql` creates independent request b
 | Public shopping assistant and both legacy question routes | 4/minute, 8/hour, 24/day |
 | All three public inquiry routes | 5/minute, 20/hour |
 
+These defaults are configurable through five validated server-only environment settings. See [PR #33 activation and live verification](pr-33-activation.md) for allowed ranges, an extended rehearsal configuration and the exact migration/restart procedure. Zero/unlimited values are rejected; quota changes retain historical visitor and spending counters.
+
 These are fixed windows, with atomic database upserts and `429`/`Retry-After` responses. Rejected attempts also count toward the visitor's longer windows. New cookies, request UUIDs and direct `X-Forwarded-For` headers do not reset a quota. Raw IPs and customer content are not stored in the buckets; IP-derived hashes are still pseudonymous identifiers. Expired buckets are lazily deleted on later public submissions.
 
 These quotas supplement the existing shared paid-attempt and conservative spending guards; they do not change authorized dollars, phases, attempt settings or reservations. They are anonymous abuse controls, not authenticated customer identity: shared NAT users share a quota and distributed visitors can still consume shared capacity. Verify production proxy configuration and traffic before choosing different limits. Uvicorn must trust forwarded client addresses only from the actual reverse proxy, never arbitrary internet sources. No client-supplied header is accepted directly by the limiter.
