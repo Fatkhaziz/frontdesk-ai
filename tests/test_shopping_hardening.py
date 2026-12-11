@@ -68,10 +68,18 @@ class ShoppingHardening(unittest.TestCase):
         r=self.ask(self.result(preferences=changed,recommended_ids=[]),message='Remove heated seats from my requirements.',preferences=old)
         self.assertEqual(r.status_code,200,r.text)
         self.assertEqual(r.json()['preferences'],changed)
+        for message in ['Remove heated seats and keep my budget and five seats.',
+                        'Remove heated seats and retain my FWD requirement.',
+                        'Keep roof rails but remove heated seats.']:
+            r=self.ask(self.result(preferences={**changed,'budget_cents':None},recommended_ids=[]),message=message,preferences=old)
+            self.assertEqual(r.status_code,503,(message,r.text))
 
     def test_explicit_scoped_removals_and_priorities_still_work(self):
         old={**Preferences().model_dump(),'budget_cents':2500000,'min_seats':5,'drivetrain':'fwd','priorities':['fuel_economy','space']}
         for message,edit in [('Remove my budget limit.',{'budget_cents':None}),
+                             ('No budget limit.',{'budget_cents':None}),
+                             ('Any price is fine.',{'budget_cents':None}),
+                             ('My budget is optional.',{'budget_cents':None}),
                              ('I no longer require five seats.',{'min_seats':None}),
                              ('Any drivetrain is fine; remove the FWD requirement.',{'drivetrain':'any'}),
                              ('Space is less important; remove space as a priority.',{'priorities':['fuel_economy']})]:

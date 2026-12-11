@@ -31,11 +31,20 @@ def can_remove(message, field, features=(), value=None):
         for feature in features:
             text = text.replace(feature.casefold(), '')
     term = re.escape(value.casefold()) if value else TERMS[field]
+    if field == 'budget_cents' and re.search(r'\b(?:any price|unlimited budget|no budget limit)\b', text):
+        return True
     for clause in re.split(r'[.;!?]|\bbut\b',text):
-        if re.search(REMOVAL,clause) and re.search(r'\b(?:'+term+r')\b',clause):
-            return True
-        if field in ('price','mileage','space','fuel_economy') and re.search(r'instead|less important',clause) and re.search(term,clause):
-            return True
+        for target in re.finditer(r'\b(?:'+term+r')\b',clause):
+            before=clause[:target.start()]
+            actions=list(re.finditer(REMOVAL+r'|\b(?:keep|retain|preserve|without changing|still need|still require|any)\b',before))
+            if actions:
+                nearest=actions[-1].group()
+                if re.fullmatch(REMOVAL+r'|any',nearest): return True
+            after=clause[target.end():]
+            if re.match(r'\s*(?:is |are )?(?:optional|unlimited|doesn.t matter|no longer (?:needed|required)|isn.t (?:needed|required))\b',after):
+                return True
+            if field in ('price','mileage','space','fuel_economy') and re.match(r'\s*(?:is )?less important',after):
+                return True
     return False
 
 
