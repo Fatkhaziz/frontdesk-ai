@@ -59,6 +59,12 @@ def main():
             replies=together(lambda:client.post('/api/shop/'+business+'/inquiries',json={**shopping,'request_key':str(uuid.uuid4())}))
             assert sum(r.status_code==201 for r in replies)==5,[(r.status_code,r.text) for r in replies]
             assert sum(r.status_code==429 for r in replies)==7
+        with connect() as c:
+            execute(c,'DELETE FROM public_request_limits')
+        with patch.dict(POLICIES, {'ai':((60,4),)}):
+            replies=together(lambda:client.post('/api/public/'+lid+'/questions',json={'question':'Price?'}))
+            assert sum(r.status_code==200 for r in replies)==4,[(r.status_code,r.text) for r in replies]
+            assert sum(r.status_code==429 for r in replies)==8
         # Publication versus editing must either publish exactly r1 or reject stale r1.
         def race():
             other_lid=client.post('/api/listings',json={'facts':facts,'description':'revision one'}).json()['id']

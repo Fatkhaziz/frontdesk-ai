@@ -55,7 +55,9 @@ def main():
         return httpx.Response(200,json={'id':'ci-response','usage':{'prompt_tokens':20,'completion_tokens':10,'total_tokens':30},'choices':[{'finish_reason':'stop','message':{'content':json.dumps(result)}}]})
 
     def ask(handler=provider):
-        with patch('backend.business_qa.httpx.Client',side_effect=lambda **kwargs: real_client(transport=httpx.MockTransport(handler))):
+        # This upgrade/source-evidence scenario must reach its existing provider
+        # assertions; public quotas are exercised concurrently in a separate check.
+        with patch.dict('backend.public_limits.POLICIES', {'ai': ((60,1000),)}), patch('backend.business_qa.httpx.Client',side_effect=lambda **kwargs: real_client(transport=httpx.MockTransport(handler))):
             return client.post('/api/public/businesses/'+member['business_id']+'/questions',json={'question':'Could you explain the cancellation terms?'})
 
     try:
