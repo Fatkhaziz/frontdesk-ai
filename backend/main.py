@@ -7,6 +7,7 @@ import time
 import traceback
 import uuid
 from datetime import datetime
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal, Optional
 from urllib.parse import urlsplit
@@ -17,7 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 from .db import connect, execute
-from .config import supabase_config, question_mode, ai_enabled
+from .config import supabase_config, question_mode, ai_enabled, public_quota_settings
 from .ai import call_ai, now
 from .demo import fields_for_question
 from .errors import error_category
@@ -25,7 +26,13 @@ from .business import create_router, format_inquiry
 from .public_limits import public_rate_limit
 from .request_body import BoundedRequestBody
 
-app = FastAPI(title='FrontDesk AI feasibility demo')
+@asynccontextmanager
+async def lifespan(app):
+    public_quota_settings()  # Refuse invalid quotas before accepting requests.
+    yield
+
+
+app = FastAPI(title='FrontDesk AI feasibility demo', lifespan=lifespan)
 app.add_middleware(BoundedRequestBody)
 log = logging.getLogger('frontdesk')
 logging.basicConfig(level=logging.INFO)

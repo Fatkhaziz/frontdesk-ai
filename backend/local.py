@@ -2,12 +2,13 @@
 import os
 from pathlib import Path
 from .db import connect, execute
-from .config import supabase_config, question_mode, database_options
+from .config import supabase_config, question_mode, database_options, public_quota_settings
 from .errors import error_category
 
 
 def main():
     try:
+        public_quota_settings()
         options = database_options()
         if options.get('sslmode') != 'verify-full':
             raise RuntimeError('Local database requires sslmode=verify-full')

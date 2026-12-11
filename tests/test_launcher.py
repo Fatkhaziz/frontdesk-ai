@@ -42,3 +42,12 @@ class Launcher(unittest.TestCase):
         self.assertIn('frontend-build',events)
         self.assertEqual(events[-1],'-m backend.local')
         self.assertNotIn('-m scripts.acceptance_live',events)
+
+    def test_invalid_quota_preflight_stops_before_migration_or_spending_work(self):
+        python=self.root/'.venv/bin/python'
+        python.write_text('#!/bin/sh\necho "$*" >> "$STARTUP_EVENTS"\nif [ "$1" = "-c" ]; then exit 1; fi\n')
+        result=self.launch('launch-showcase.sh','--practice')
+        self.assertNotEqual(result.returncode,0)
+        events=self.log.read_text().splitlines()
+        self.assertEqual(len(events),1)
+        self.assertIn('public_quota_settings',events[0])

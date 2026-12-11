@@ -9,21 +9,20 @@ import time
 
 from fastapi import HTTPException, Request
 from .db import connect, execute
+from .config import DEFAULT_PUBLIC_QUOTAS, public_quota_settings
 
-POLICIES = {
-    'ai': ((60, 4), (3600, 8), (86400, 24)),
-    'inquiry': ((60, 5), (3600, 20)),
-}
+POLICIES = dict(DEFAULT_PUBLIC_QUOTAS)
 
 
 def public_rate_limit(request: Request):
+    policies = public_quota_settings(POLICIES)
     operation = 'inquiry' if request.url.path.endswith('/inquiries') else 'ai'
     visitor = hashlib.sha256(('frontdesk-public:' + (request.client.host if request.client else 'unknown')).encode()).hexdigest()
     current = int(time.time())
     rejected = None
     with connect() as c:
         execute(c, 'DELETE FROM public_request_limits WHERE expires_at<=%s', (current,))
-        for seconds, maximum in POLICIES[operation]:
+        for seconds, maximum in policies[operation]:
             start = current // seconds * seconds
             row = execute(c, '''INSERT INTO public_request_limits
                 (visitor_hash,operation,window_seconds,window_start,requests,expires_at)
