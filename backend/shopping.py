@@ -61,6 +61,7 @@ class ShoppingQuestion(Strict):
     history: list[History] = Field(default_factory=list, max_length=16)
     selected_ids: list[str] = Field(default_factory=list, max_length=100)
     allow_factual_fallback: bool = False
+    conversational: bool = False
 
 
 class Comparison(Strict):
@@ -605,7 +606,7 @@ def create_router(identity, owner):
                     'comparison': comparison_result(data, context['listings'], prefs) if len(selected) >= 2 else None}
 
         calculated = factual_reply(context, body.preferences, body.message)
-        if calculated:
+        if calculated and not body.conversational:
             return decorate(calculated)
         # Preferences can change on this turn. Do not send computed gaps for
         # the previous budget as if they described the new one. Validate the
@@ -620,9 +621,15 @@ def create_router(identity, owner):
                    'inventory': provider_inventory, 'selected_ids': body.selected_ids, 'sources': sources}
         from .shopping_delivery import compact_sources, validate_delivery
         payload['sources'] = compact_sources(sources)
+        instruction=SHOP_INSTRUCTION
+        validator=lambda r: validate_delivery(r, context, body, sources)
+        if body.conversational:
+            from .conversational_chat import INSTRUCTION, validate_conversation
+            instruction=INSTRUCTION
+            validator=lambda r: validate_conversation(r, context, body, sources)
         try:
-            result = run_ai(business_id, 'shopping_assistant', request.state.request_id, sources, SHOP_INSTRUCTION, payload,
-                            lambda r: validate_delivery(r, context, body, sources), lambda: catalog(business_id) == data)
+            result = run_ai(business_id, 'shopping_assistant', request.state.request_id, sources, instruction, payload,
+                            validator, lambda: catalog(business_id) == data)
         except HTTPException as exc:
             if not body.allow_factual_fallback or exc.status_code not in (402, 422, 429, 503):
                 raise

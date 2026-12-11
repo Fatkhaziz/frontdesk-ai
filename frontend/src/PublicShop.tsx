@@ -231,6 +231,7 @@ export default function PublicShop({
           history,
           selected_ids: selected,
           allow_factual_fallback: true,
+          conversational: true,
         });
         setMessages((existing) => [...existing, {
           question: message, answer: reply.answer, follow_up: reply.follow_up,
