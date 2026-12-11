@@ -20,6 +20,7 @@ import DealershipDirectory from "./DealershipDirectory";
 import KnowledgeSetup from "./KnowledgeSetup";
 import { Workspace } from "./business";
 import Icon from "./Icon";
+import { requestJson } from "./api";
 import "./style.css";
 import "./workspace.css";
 const passwordRequirements = [
@@ -69,29 +70,9 @@ function App() {
     return () => { data.subscription.unsubscribe(); authClient.auth.stopAutoRefresh(); };
   }, [authClient]);
   async function api(path: string, method = "GET", body?: unknown) {
-    const r = await fetch("/api" + path, {
-      method,
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: "Bearer " + token } : {}),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-    const data = await r.json();
-    if (!r.ok) {
-      if (r.status === 422 && path.endsWith("/assist") && typeof data.detail === "string")
-        throw Error(data.detail);
-      if (r.status === 422)
-        throw Error("Please check the required fields and use valid numbers.");
-      const requestId = r.headers.get("X-Request-ID");
-      throw Object.assign(Error(
-        typeof data.detail === "string"
-          ? data.detail
-          : "We could not complete that action. Please try again.",
-      ), { requestId, workspaceRequired: r.headers.get("X-Workspace-Required") === "1" });
-    }
-    return data;
+    return requestJson(path, method, body, token);
   }
+
   async function run(fn: () => Promise<void>) {
     if (lock.current) return;
     lock.current = true;
@@ -506,6 +487,7 @@ function App() {
                   run={run}
                   busy={busy}
                   aiEnabled={!!config?.aiEnabled}
+                  isOwner={workspace.role === "owner"}
                   refresh={async () => {
                     await load();
                   }}

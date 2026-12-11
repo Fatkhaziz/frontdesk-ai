@@ -29,6 +29,10 @@ These quotas supplement the existing shared paid-attempt and conservative spendi
 
 Request bodies are bounded to 1 MiB before JSON parsing, including chunked bodies; existing resized photo uploads remain supported. Responses receive nosniff, frame protection, a referrer policy and baseline CSP restrictions. HSTS is emitted for HTTPS requests. This baseline CSP prevents framing, object embedding and base-URL rewriting; it is not a complete script allowlist. Production TLS/proxy/header behavior remains a deployment verification item.
 
+## Browser recovery and operator capabilities
+
+API requests have a 45-second browser deadline, normalize non-JSON proxy failures, retain request IDs and workspace-onboarding signals, and display server retry delays for throttled requests. They never automatically retry AI actions. Failed inventory loads offer an inline retry. Inquiry inputs are disabled while saving; unchanged retries retain their key and edited submissions receive a fresh key. Staff can draft listings but owner-only publish, unpublish and delete controls are disabled, matching the existing backend authorization.
+
 ## Concurrency
 
 Listing publication locks and checks the exact read revision before constructing its snapshot. Repeated publication creates one audit event for an unchanged publication. Knowledge publication similarly locks its saved revision and does not create another event for an unchanged publication. Existing historical events remain intact.

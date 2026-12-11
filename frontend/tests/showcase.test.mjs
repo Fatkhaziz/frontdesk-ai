@@ -120,3 +120,26 @@ test('Find my fit carries selected vehicles and staff submission never displays 
  await act(async()=>finishInquiry({id:'synthetic-inquiry',status:'open'}));
  assert.equal(document.body.textContent.includes('Inquiry saved in the staff inbox.'),true);
 });
+
+test('failed inventory load offers a working retry without an AI request',async()=>{
+ let attempts=0;
+ const api=async(path)=>{assert.equal(path,'/shop/a');if(++attempts===1)throw Error('Inventory unavailable.');return inventory;};
+ await act(async()=>root.render(h(PublicShop,{key:'retry-inventory',id:'a',api,config})));
+ assert.match(document.querySelector('[role="alert"]').textContent,/Inventory unavailable/);
+ await click(button('Retry loading inventory'));
+ assert.equal(document.querySelectorAll('.inventory-card').length,2);
+ assert.equal(attempts,2);
+});
+
+test('staff can draft but cannot use owner-only listing actions',async()=>{
+ const {default:ListingEditor}=await import('../src/ListingEditor.tsx');
+ let calls=0;
+ const car={...inventory.listings[0],published_revision:1};
+ await act(async()=>root.render(h(ListingEditor,{key:'staff-listing',car,stage:3,setStage:()=>{},api:async()=>{calls++;},run:async fn=>fn(),busy:false,aiEnabled:false,isOwner:false,refresh:async()=>{},onSaved:()=>{},onDeleted:()=>{},notify:()=>{}})));
+ assert.equal(button('Publish approved revision').disabled,true);
+ assert.equal(button('Unpublish').disabled,true);
+ assert.equal(button('Delete listing').disabled,true);
+ await click(button('Publish approved revision'));await click(button('Unpublish'));await click(button('Delete listing'));
+ assert.equal(calls,0);
+ assert.match(document.body.textContent,/business owner must review/);
+});

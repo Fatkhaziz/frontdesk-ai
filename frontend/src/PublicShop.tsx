@@ -131,10 +131,14 @@ export default function PublicShop({
     chatEnd = useRef<HTMLDivElement>(null);
   const ai = config.questionMode === "ai" && !!config.shoppingAiEnabled;
   useEffect(() => {
+    loadInventory();
+  }, [id]);
+  function loadInventory() {
+    setError("");
     api("/shop/" + id)
       .then(setData)
       .catch((e) => setError(e.message));
-  }, [id]);
+  }
   useEffect(() => {
     const container = chatEnd.current?.parentElement;
     if (container) container.scrollTop = container.scrollHeight;
@@ -270,7 +274,8 @@ export default function PublicShop({
     );
   }
   if (!data)
-    return <p role="status">{error || "Loading published inventory…"}</p>;
+    return error ? <div><p role="alert">{error}</p><button onClick={loadInventory}>Retry loading inventory</button></div>
+      : <p role="status">Loading published inventory…</p>;
   const chosen = data.listings.filter((l) => selected.includes(l.id));
   return (
     <div className="shop" data-view={tab}>
